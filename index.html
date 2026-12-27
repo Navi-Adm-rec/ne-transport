@@ -72,7 +72,7 @@ header .logo{flex:none;width:38px;height:36px;margin-left:6px}
 .mp{color:var(--blue)}.ap{display:flex;align-items:center;gap:12px;padding:10px 12px;margin-top:8px;border:1px solid var(--line);border-radius:6px;background:var(--ctl);color:var(--text);text-decoration:none;font-size:22px}.ap>span:first-child{flex:none;width:56px;text-align:center}.ap img{display:block;width:56px;height:56px;border-radius:10px}.ap b{display:block;font-size:15px;font-weight:600}.ap small{display:block;font-size:13px;color:var(--muted)}
 .one{margin-top:12px}.ln{color:var(--blue);text-decoration:none}.act .ed{padding:9px 12px}
 .tb{overflow:auto;border:1px solid var(--line);border-radius:6px}.tb table{border-collapse:collapse;font-size:13px}.tb th,.tb td{padding:6px;text-align:left;white-space:nowrap;max-width:200px;overflow:hidden;text-overflow:ellipsis;border-bottom:1px solid var(--line)}.tb .in{padding:7px;min-width:135px;font-size:14px}
-.ck{display:flex;align-items:center;gap:8px}.ck input{width:20px;height:20px}
+.ck{display:flex;align-items:center;gap:8px}.ck input{width:20px;height:20px;flex:none}.ck small{display:block;font-weight:400;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -105,7 +105,7 @@ let TOKEN=null;
   try{localStorage.removeItem('ne_token')}catch(e){}
   TOKEN=ls('ne_transport_token');
 }
-let D=ls('ne_transport')||{rows:[],can:{}}, V=ls('ne_transport_tab')==='c'?'c':'t', F='all', CT='', LIM=60, loaded=false, tt;
+let D=ls('ne_transport')||{rows:[],can:{}}, V=ls('ne_transport_tab')==='c'?'c':'t', F='all', CT='', LIM=60, DUP=new Set(), loaded=false, tt;
 function logout(m){TOKEN=null;D={rows:[],can:{}};loaded=false;try{localStorage.removeItem('ne_transport_token');localStorage.removeItem('ne_transport')}catch(e){} close_();$('#app').classList.add('hide');$('#login').classList.remove('hide');$('#lm').textContent=m||''}
 const MISS={Location:'location',MapsLink:'Maps link',Coverage:'coverage',Delivery:'door/godown',RatePerKg:'rate',MinCharge:'min. charge',GSTIN:'GSTIN/ID',Priority:'main/backup'};
 const missing=r=>Object.keys(MISS).filter(k=>!r[k]).map(k=>MISS[k]);
@@ -159,13 +159,14 @@ function render(){
   $('#q').placeholder=c?'Customer, city, state ke transport':'City, state, naam ke number shodho';
   $('#chips').innerHTML=c?(CT&&tById(CT)?'<button class="chip on" data-x>'+esc(tById(CT).Transport)+' ✕</button>':'')+chip('all','Badha')+chip('miss','Transport baki')+(loaded&&D.can.del&&D.cust?'<button class="chip" data-i>Excel mathi umero</button>':'')
     :chip('all','Badha')+chip('main','Main')+chip('miss','Vigat baki');
+  DUP=dups(V);if(DUP.size)$('#chips').insertAdjacentHTML('beforeend',chip('dup','⚠ Duplicate '+DUP.size));else if(F==='dup'){F='all';return render()}
   $('#bAdd').textContent=c?'＋ Navo customer':'＋ Navo transport';
   $('#bAdd').classList.toggle('hide',!(loaded&&D.can.edit&&(!c||D.cust)));
   c?renderC():renderT();
 }
 function renderT(){
   const q=words(),n={};custs().forEach(c=>new Set([c.Transport1,c.Transport2]).forEach(t=>{if(t)n[t]=(n[t]||0)+1}));
-  const rows=D.rows.filter(r=>(F==='all'||(F==='main'?r.Priority==='Main':missing(r).length))&&hit(q,[r.Transport,r.Location,r.Coverage,r.Contact1,r.Contact2,r.Contact3,r.Note]))
+  const rows=D.rows.filter(r=>(F==='all'||(F==='main'?r.Priority==='Main':F==='dup'?DUP.has(r.ID):missing(r).length))&&hit(q,[r.Transport,r.Location,r.Coverage,r.Contact1,r.Contact2,r.Contact3,r.Note]))
     .sort((a,b)=>(b.Priority==='Main')-(a.Priority==='Main')||a.Transport.localeCompare(b.Transport));
   $('#cnt').textContent=rows.length+' / '+D.rows.length+' transporter';
   $('#list').innerHTML=rows.map(r=>{
@@ -179,7 +180,7 @@ function renderT(){
 }
 function shownC(){
   const w=words(),nm=id=>{const t=tById(id);return t?t.Transport:''};
-  return custs().filter(c=>(!CT||c.Transport1===CT||c.Transport2===CT)&&(F!=='miss'||!tById(c.Transport1))&&hit(w,[c.Customer,c.City,c.State,c.Mobile,nm(c.Transport1),nm(c.Transport2),c.Note]))
+  return custs().filter(c=>(!CT||c.Transport1===CT||c.Transport2===CT)&&(F!=='miss'||!tById(c.Transport1))&&(F!=='dup'||DUP.has(c.ID))&&hit(w,[c.Customer,c.City,c.State,c.Mobile,nm(c.Transport1),nm(c.Transport2),c.Note]))
     .sort((a,b)=>a.Customer.localeCompare(b.Customer)||a.City.localeCompare(b.City));
 }
 const OLD='State mate script nu navu version Deploy karvanu baki che.';
@@ -216,7 +217,7 @@ function form(r){
     f('MapsLink','Google Maps link','type="url" placeholder="https://"')+f('Coverage','Kya state / city ma delivery','maxlength="400" placeholder="Rajasthan: Jaipur, Jodhpur"')+
     '<div class="two">'+s('Delivery','Door / Godown',['Door','Godown','Both'])+s('Priority','Main / Backup',['Main','Backup'])+f('RatePerKg','Rate per kg (₹)','inputmode="decimal"')+f('MinCharge','Min. charge (₹)','inputmode="decimal"')+'</div>'+
     f('GSTIN','GSTIN / Transporter ID','maxlength="15"')+f('Note','Note','maxlength="300"')+tail(n));
-  $('#fm').onsubmit=e=>{e.preventDefault();const row=vals(r);
+  $('#fm').onsubmit=e=>{e.preventDefault();const row=vals(r);if(!dupOk('t',row,r))return;
     run($('#sv'),async()=>{const o=await api('save',{row});D.rows=D.rows.filter(z=>z.ID!==o.ID).concat(o);toast('Sheet ma save thayu ✓')})};
   const used=custs().filter(c=>c.Transport1===r.ID||c.Transport2===r.ID).length;
   if($('#dl'))$('#dl').onclick=()=>{if(confirm(r.Transport+' delete karvu che?'+(used?' '+used+' customer ma aa transport che, emnu transport khali thai jashe.':'')))run($('#dl'),async()=>{await api('delete',{id:r.ID,updatedAt:r.UpdatedAt});D.rows=D.rows.filter(z=>z.ID!==r.ID);toast('Delete thayu ✓')})};
@@ -227,7 +228,7 @@ function formC(c){
   open_(n?'Navo customer':'Customer edit','<form id="fm">'+inp(c,'Customer','Customer nu naam *','maxlength="100" required')+
     inp(c,'Mobile','Contact number','type="tel"')+'<div class="two">'+inp(c,'City','City','maxlength="60"')+inp(c,'State','State','maxlength="40" list="sts" autocomplete="off"')+'</div><datalist id="sts">'+STATES.map(x=>'<option value="'+x+'">').join('')+'</datalist>'+
     s('Transport1','Main transport','Nakki nathi')+s('Transport2','Backup transport','Nathi')+inp(c,'Note','Note','maxlength="300"')+tail(n));
-  $('#fm').onsubmit=e=>{e.preventDefault();const row=vals(c);
+  $('#fm').onsubmit=e=>{e.preventDefault();const row=vals(c);if(!dupOk('c',row,c))return;
     run($('#sv'),async()=>{const o=await api('csave',{row});D.cust=custs().filter(z=>z.ID!==o.ID).concat(o);toast('Sheet ma save thayu ✓')})};
   if($('#dl'))$('#dl').onclick=()=>{if(confirm(c.Customer+' delete karvu che?'))run($('#dl'),async()=>{await api('cdelete',{id:c.ID,updatedAt:c.UpdatedAt});D.cust=custs().filter(z=>z.ID!==c.ID);toast('Delete thayu ✓')})};
 }
@@ -243,6 +244,29 @@ function grid(t){
   o[o.length-1].push(c.trim());return o.filter(r=>r.some(Boolean));
 }
 const nrm=s=>String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+// ---- Duplicate rokva ----
+const dk=v=>String(v??'').toUpperCase().replace(/[^A-Z0-9\u0900-\u0AFF]/g,'');
+const KIND={t:{name:'Transport',place:'Location',ph:['Contact1','Contact2','Contact3'],drop:/\b(TRANSPORTS?|TRAVELS?|CARGO|ROAD ?(WAYS|LINES?)|LOGISTICS?|EXPRESS|CARRIERS?|COURIERS?|SHREE|SHRI|SRI|COMPANY|CO|PVT|PRIVATE|LTD|LIMITED|AND)\b/g},
+  c:{name:'Customer',place:'City',ph:['Mobile'],drop:/\b(M\/S|MESSRS|SHREE|SHRI|SRI|PVT|PRIVATE|LTD|LIMITED|AND)\b/g}};
+const p10=v=>{const d=String(v||'').replace(/\D/g,'');return d.length>=8?d.slice(-10):''};
+const face=(k,r)=>{const K=KIND[k],u=String(r[K.name]||'').toUpperCase();return {r,n:dk(u),p:dk(r[K.place]),core:dk(u.replace(K.drop,' '))||dk(u),ph:K.ph.map(f=>p10(r[f])).filter(Boolean)}};
+// ek akshar no j farak (aankda no farak ganvo nahi: PARTY 1 ane PARTY 2 alag che)
+function typo(a,b){if(Math.min(a.length,b.length)<6||Math.abs(a.length-b.length)>1||a===b)return false;let i=0;while(i<a.length&&i<b.length&&a[i]===b[i])i++;
+  const x=a.length>=b.length?a.slice(i+1):a.slice(i),y=b.length>=a.length?b.slice(i+1):b.slice(i);return x===y&&!/\d/.test((a[i]||'')+(b[i]||''))}
+const hard=(a,b)=>!!a.n&&a.n===b.n&&(!a.p||!b.p||a.p===b.p);
+function soft(k,a,b){if(a.n&&a.n===b.n)return k==='c'?'naam same, city alag':'naam same, location alag';
+  if(a.ph.some(x=>b.ph.includes(x)))return 'number same';
+  if((k==='t'||!a.p||!b.p||a.p===b.p)&&(a.core===b.core||typo(a.core,b.core)))return 'naam lagbhag same';return ''}
+const say=(k,r)=>[r[KIND[k].name],r[KIND[k].place],r[KIND[k].ph[0]]].filter(Boolean).join(', ');
+// true = save karo. Pakku duplicate roke, shanka hoy to puchhe
+function dupOk(k,row,old){
+  const K=KIND[k],a=face(k,row),o=old&&old.ID?face(k,old):null,nm=!o||o.n!==a.n||o.p!==a.p,ph=!o||a.ph.some(x=>!o.ph.includes(x));if(!nm&&!ph)return true;
+  const all=(k==='t'?D.rows:custs()).filter(r=>r.ID!==row.ID).map(r=>face(k,r)),h=nm&&all.find(b=>hard(a,b));
+  if(h){$('#m').textContent='"'+say(k,h.r)+'" pehlethi che. Navu na banavo, ene Edit karo.'+(a.p&&h.p?'':' Biji branch hoy to banne ma '+K.place.toLowerCase()+' lakho.');return false}
+  const s=all.map(b=>[b,soft(k,a,b)]).filter(([,w])=>w&&(nm||w==='number same'));
+  return !s.length||confirm('Aavu record pehlethi che:\n\n'+s.slice(0,5).map(([b,w])=>'• '+say(k,b.r)+' ('+w+')').join('\n')+(s.length>5?'\n… ane bija '+(s.length-5):'')+'\n\nAa alag j che? OK = save karo, Cancel = pachha jao');
+}
+function dups(k){const m={},o=new Set();(k==='t'?D.rows:custs()).map(r=>face(k,r)).forEach(a=>{(m[a.n]=m[a.n]||[]).forEach(b=>{if(hard(a,b)){o.add(a.r.ID);o.add(b.r.ID)}});m[a.n].push(a)});return o}
 const COLS={'':'Na levu',Customer:'Customer naam',City:'City',State:'State',Mobile:'Contact number',Transport1:'Main transport',Transport2:'Backup transport',Note:'Note'};
 const HD=[['',/^(sr|s|serial|no)\b|code|gst|\bid\b|date|pin/i],['Transport2',/backup|second|(transport|courier).*2/i],['Transport1',/transport|courier|cargo|parcel/i],['Mobile',/mob|phone|contact|whats|number/i],['City',/city|place|station|gaam|town|destination|location|address/i],['State',/state|rajya/i],['Note',/note|remark/i],['Customer',/customer|party|name|naam|client|dealer|firm/i]];
 function exact(v){const k=nrm(v),m=k?D.rows.filter(r=>nrm(r.Transport)===k||nrm(r.Transport+r.Location)===k||nrm(tName(r))===k):[];return m.length===1?m[0].ID:''}
@@ -258,26 +282,33 @@ function guess(g){
 }
 function importC(){
   if(!(D.v>=4))return toast(OLD);
-  let g=[],G={head:false,cols:[]},pick={};
+  let g=[],G={head:false,cols:[]},pick={},keep={};
   open_('Excel mathi umero','<p class="meta">1. Excel ke Google Sheet ma customer na column select karine <strong>Copy</strong> karo.<br>2. Niche khana ma <strong>Paste</strong> karo.</p><textarea class="in" id="pt" rows="5" placeholder="Ahi paste karo" aria-label="Excel nu lakhan"></textarea><div id="pv"></div><div class="msg" id="m" role="alert"></div><button class="btn hide" id="sv"></button>');
-  const build=()=>{const at=k=>G.cols.indexOf(k),bad={},seen={},out=[];
-    (G.head?g.slice(1):g).forEach(r=>{const x={};Object.keys(COLS).forEach(k=>{if(k&&at(k)>=0)x[k]=r[at(k)]||''});if(!x.Customer)return;
+  const build=()=>{const at=k=>G.cols.indexOf(k),bad={},out=[],ask=[],by={},ph={},ct={};let dup=0;
+    const put=a=>{(by[a.n]=by[a.n]||[]).push(a);a.ph.forEach(x=>(ph[x]=ph[x]||[]).push(a));(ct[a.p]=ct[a.p]||[]).push(a)};custs().forEach(c=>put(face('c',c)));
+    (G.head?g.slice(1):g).forEach((r,i)=>{const x={};Object.keys(COLS).forEach(k=>{if(k&&at(k)>=0)x[k]=r[at(k)]||''});if(!x.Customer)return;
       ['Transport1','Transport2'].forEach(k=>{const v=x[k];if(!v)return;const id=exact(v);x[k]=id;if(!id){const key=nrm(v)||v;bad[key]=bad[key]||{v,n:0};bad[key].n++;if(!(key in pick))pick[key]=near(v);x[k]=pick[key]}});
-      const key=nrm(x.Customer)+'|'+nrm(x.City);if(!seen[key])seen[key]=0;seen[key]++;out.push(x)});
-    return {out,bad,dup:out.length-Object.keys(seen).length}};
+      const a=face('c',x),same=by[a.n]||[];
+      if(same.some(b=>hard(a,b))){if(same.some(b=>hard(a,b)&&!b.r.ID))dup++;out.push(x);return}
+      const cand=[...same,...a.ph.flatMap(p=>ph[p]||[]),...(a.p?[...(ct[a.p]||[]),...(ct['']||[])]:Object.values(ct).flat())];
+      let why='';const b=cand.find(b=>(why=soft('c',a,b)));
+      if(b){const on=i in keep?keep[i]:b.n===a.n;ask.push({i,x,b:b.r,why,on});if(!on)return}
+      put(a);out.push(x)});
+    return {out,bad,dup,ask}};
   const draw=()=>{
     if(!g.length){$('#pv').innerHTML='';$('#sv').classList.add('hide');return}
-    const {out,bad,dup}=build(),b=Object.entries(bad),n=G.cols.length,s=(G.head?g.slice(1):g).slice(0,3);
+    const {out,bad,dup,ask}=build(),b=Object.entries(bad),n=G.cols.length,s=(G.head?g.slice(1):g).slice(0,3);
     $('#pv').innerHTML='<label>Column barabar che? Khota hoy to badlo.</label><div class="tb"><table><tr>'+G.cols.map((c,i)=>'<th><select class="in" data-col="'+i+'" aria-label="Column '+(i+1)+'">'+Object.entries(COLS).map(([k,l])=>'<option value="'+k+'"'+(k===c?' selected':'')+'>'+l+'</option>').join('')+'</select></th>').join('')+'</tr>'+s.map(r=>'<tr>'+Array.from({length:n},(_,i)=>'<td>'+esc(r[i]||'')+'</td>').join('')+'</tr>').join('')+'</table></div>'+
       '<label class="ck"><input type="checkbox" id="hd"'+(G.head?' checked':'')+'> Pehli line heading che</label>'+
       (b.length?'<div class="miss">'+b.length+' transport naam list ma barabar nathi malta. Sachu transport pasand karo, khali rakhsho to pachhi bharashe.</div>'+b.slice(0,60).map(([k,x],i)=>'<label for="p'+i+'">'+esc(x.v)+' ('+x.n+' customer)</label><select class="in" id="p'+i+'" data-pick="'+esc(k)+'">'+tOpts(pick[k],'Khali rakho')+'</select>').join(''):'')+
-      (dup?'<p class="meta">'+dup+' customer nu naam ane city be var che, e ek j ganashe.</p>':'');
-    $('#sv').textContent=out.length+' customer umero';$('#sv').classList.toggle('hide',!out.length);
+      (dup?'<p class="meta">'+dup+' line ma e j customer farithi che, e ek j ganashe.</p>':'')+
+      (ask.length?'<div class="miss">'+ask.length+' customer pehla thi hoy evu lage che. Alag customer hoy to tick rakho, tick vagar na nahi umeray.</div>'+ask.map(q=>'<label class="ck"><input type="checkbox" data-k="'+q.i+'"'+(q.on?' checked':'')+'><span>'+esc(say('c',q.x))+'<small>'+esc(q.why)+': '+esc(say('c',q.b))+'</small></span></label>').join(''):'');
+    $('#sv').textContent=out.length-dup+' customer umero';$('#sv').classList.toggle('hide',!out.length);
     $('#m').textContent=out.length?'':'Customer naam no column pasand karo';
   };
-  $('#pt').oninput=()=>{g=grid($('#pt').value);pick={};if(g.length)G=guess(g);draw()};
-  $('#pv').onchange=e=>{const t=e.target;if(t.dataset.col!==undefined){const i=+t.dataset.col;G.cols=G.cols.map((c,j)=>j===i?t.value:c===t.value?'':c)}else if(t.id==='hd')G.head=t.checked;else if(t.dataset.pick!==undefined)pick[t.dataset.pick]=t.value;draw()};
-  $('#sv').onclick=()=>run($('#sv'),async()=>{const o=await api('cimport',{rows:build().out});D.cust=o.cust;setView('c');toast(o.added+' nava, '+o.updated+' sudharya'+(o.badMobile?', '+o.badMobile+' mobile khota hata etle khali':'')+' ✓')});
+  $('#pt').oninput=()=>{g=grid($('#pt').value);pick={};keep={};if(g.length)G=guess(g);draw()};
+  $('#pv').onchange=e=>{const t=e.target;if(t.dataset.col!==undefined){const i=+t.dataset.col;G.cols=G.cols.map((c,j)=>j===i?t.value:c===t.value?'':c)}else if(t.dataset.k!==undefined)keep[t.dataset.k]=t.checked;else if(t.id==='hd'){G.head=t.checked;keep={}}else if(t.dataset.pick!==undefined)pick[t.dataset.pick]=t.value;draw()};
+  $('#sv').onclick=()=>run($('#sv'),async()=>{const o=await api('cimport',{rows:build().out});D.cust=o.cust;setView('c');toast(o.added+' nava, '+o.updated+' sudharya'+(o.badMobile?', '+o.badMobile+' mobile khota hata etle khali':'')+(o.unclear?', '+o.unclear+' ma city khali che etle na umerya':'')+' ✓')});
 }
 async function assign(ids,t,el){el.disabled=true;
   try{const o=await api('cimport',{rows:ids.map(ID=>({ID,Transport1:t}))});D.cust=o.cust;ls('ne_transport',D);toast('Sheet ma save thayu ✓')}catch(e){toast(e.message)}
