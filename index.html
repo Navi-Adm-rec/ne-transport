@@ -133,7 +133,8 @@ const custs=()=>D.cust||[];
 const mine=r=>loaded&&D.can.edit&&(!(D.v>=8)||r.own);   // potanu record ke Admin
 const parcels=()=>D.parcels||[];
 const mineP=p=>loaded&&D.can.parcel&&p.own;
-const noMob=()=>loaded&&D.can.edit?custs().filter(c=>!c.Mobile):[];   // number na joi shake e team ne nahi
+const half=c=>!c.Mobile||!c.City||!c.State;
+const noMob=()=>loaded&&D.can.edit?custs().filter(half):[];   // number na joi shake e team ne nahi
 const boss=()=>loaded&&(D.can.admin??D.can.del);
 const STATES='ANDHRA PRADESH,ARUNACHAL PRADESH,ASSAM,BIHAR,CHHATTISGARH,GOA,GUJARAT,HARYANA,HIMACHAL PRADESH,JHARKHAND,KARNATAKA,KERALA,MADHYA PRADESH,MAHARASHTRA,MANIPUR,MEGHALAYA,MIZORAM,NAGALAND,ODISHA,PUNJAB,RAJASTHAN,SIKKIM,TAMIL NADU,TELANGANA,TRIPURA,UTTAR PRADESH,UTTARAKHAND,WEST BENGAL,ANDAMAN AND NICOBAR,CHANDIGARH,DADRA AND NAGAR HAVELI AND DAMAN AND DIU,DELHI,JAMMU AND KASHMIR,LADAKH,LAKSHADWEEP,PUDUCHERRY'.split(',');
 const place=c=>[c.City,c.State].filter(Boolean).join(', ');
@@ -174,7 +175,7 @@ function render(){
   document.querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===V));
   const c=V==='c',P=V==='p',chip=(f,l)=>'<button class="chip'+(F===f?' on':'')+'" data-f="'+f+'">'+l+'</button>';
   $('#q').placeholder=P?'Party, saman, transport, invoice ke LR number':c?'Customer, city, state ke transport':'City, state, naam ke number shodho';
-  $('#chips').innerHTML=P?chip('all','Badha')+chip('lr','LR baki '+parcels().filter(p=>!p.LRNo).length):c?(CT&&tById(CT)?'<button class="chip on" data-x>'+esc(tById(CT).Transport)+' ✕</button>':'')+chip('all','Badha')+chip('miss','Transport baki')+(noMob().length?chip('nomob','Number baki '+noMob().length):'')+(boss()&&D.cust?'<button class="chip" data-i>Excel mathi umero</button>':'')
+  $('#chips').innerHTML=P?chip('all','Badha')+chip('lr','LR baki '+parcels().filter(p=>!p.LRNo).length):c?(CT&&tById(CT)?'<button class="chip on" data-x>'+esc(tById(CT).Transport)+' ✕</button>':'')+chip('all','Badha')+chip('miss','Transport baki')+(noMob().length?chip('nomob','Vigat baki '+noMob().length):'')+(boss()&&D.cust?'<button class="chip" data-i>Excel mathi umero</button>':'')
     :chip('all','Badha')+chip('main','Main')+chip('miss','Vigat baki');
   if(loaded&&D.can.admin)$('#chips').insertAdjacentHTML('beforeend','<button class="chip" data-tr>Delete thayela</button>');
   DUP=P?new Set():dups(V);if(DUP.size)$('#chips').insertAdjacentHTML('beforeend',chip('dup','⚠ Duplicate '+DUP.size));else if(F==='dup'){F='all';return render()}
@@ -198,7 +199,7 @@ function renderT(){
 }
 function shownC(){
   const w=words(),nm=id=>{const t=tById(id);return t?t.Transport:''};
-  return custs().filter(c=>(!CT||c.Transport1===CT||c.Transport2===CT)&&(F!=='miss'||!tById(c.Transport1))&&(F!=='nomob'||!c.Mobile)&&(F!=='dup'||DUP.has(c.ID))&&hit(w,[c.Customer,c.City,c.State,c.Mobile,c.Mobile2,nm(c.Transport1),nm(c.Transport2),c.Note]))
+  return custs().filter(c=>(!CT||c.Transport1===CT||c.Transport2===CT)&&(F!=='miss'||!tById(c.Transport1))&&(F!=='nomob'||half(c))&&(F!=='dup'||DUP.has(c.ID))&&hit(w,[c.Customer,c.City,c.State,c.Mobile,c.Mobile2,nm(c.Transport1),nm(c.Transport2),c.Note]))
     .sort((a,b)=>a.Customer.localeCompare(b.Customer)||a.City.localeCompare(b.City));
 }
 const OLD='State mate script nu navu version Deploy karvanu baki che.';
@@ -290,9 +291,10 @@ function formC(c){
   const n=!c;c=c||{};
   const s=(k,l,f)=>'<div><label for="f'+k+'">'+l+'</label><select class="in" id="f'+k+'">'+tOpts(c[k],f)+'</select></div>';
   open_(n?'Navo customer':'Customer edit','<form id="fm">'+inp(c,'Customer','Customer nu naam *','maxlength="100" required')+
-    '<div class="two">'+inp(c,'Mobile','Contact 1 *','type="tel" required')+(D.v>=12?inp(c,'Mobile2','Contact 2','type="tel" placeholder="હોય તોજ"'):'')+'</div>'+'<div class="two">'+inp(c,'City','City','maxlength="60"')+inp(c,'State','State','maxlength="40" list="sts" autocomplete="off"')+'</div><datalist id="sts">'+STATES.map(x=>'<option value="'+x+'">').join('')+'</datalist>'+
+    '<div class="two">'+inp(c,'Mobile','Contact 1 *','type="tel" required')+(D.v>=12?inp(c,'Mobile2','Contact 2','type="tel" placeholder="Hoy to j"'):'')+'</div>'+'<div class="two">'+inp(c,'City','City *','maxlength="60" required')+inp(c,'State','State *','maxlength="40" required list="sts" autocomplete="off"')+'</div><datalist id="sts">'+STATES.map(x=>'<option value="'+x+'">').join('')+'</datalist>'+
     s('Transport1','Main transport','Nakki nathi')+s('Transport2','Backup transport','Nathi')+inp(c,'Note','Note','maxlength="300"')+tail(n));
   $('#fm').onsubmit=e=>{e.preventDefault();const row=vals(c);if(!dupOk('c',row,c))return;
+    if(!row.Transport1&&!row.Transport2&&(n||c.Transport1)&&!confirm('Main transport pasand nathi karyu.\n\nOK = transport vagar save karo ("Transport baki" ma dekhashe), Cancel = pachha jao'))return;
     run($('#sv'),async()=>{const o=await api('csave',{row});D.cust=custs().filter(z=>z.ID!==o.ID).concat(o);toast('Sheet ma save thayu ✓')})};
   if($('#dl'))$('#dl').onclick=()=>{if(confirm(c.Customer+' delete karvu che?'))run($('#dl'),async()=>{await api('cdelete',{id:c.ID,updatedAt:c.UpdatedAt});D.cust=custs().filter(z=>z.ID!==c.ID);toast('Delete thayu ✓')})};
 }
@@ -418,7 +420,7 @@ function importC(){
       ['Transport1','Transport2'].forEach(k=>{const v=x[k];if(!v)return;const id=exact(v);x[k]=id;if(!id){const key=nrm(v)||v;bad[key]=bad[key]||{v,n:0};bad[key].n++;if(!(key in pick))pick[key]=near(v);x[k]=pick[key]}});
       const a=face('c',x),same=by[a.n]||[];
       if(same.some(b=>hard(a,b))){if(same.some(b=>hard(a,b)&&!b.r.ID))dup++;out.push(x);return}
-      if(D.v>=12&&!okPh(x.Mobile)&&!okPh(x.Mobile2)){nom++;return}
+      if(D.v>=12&&((!okPh(x.Mobile)&&!okPh(x.Mobile2))||!dk(x.City)||!dk(x.State))){nom++;return}
       const cand=[...same,...a.ph.flatMap(p=>ph[p]||[]),...(a.p?[...(ct[a.p]||[]),...(ct['']||[])]:Object.values(ct).flat())];
       let why='';const b=cand.find(b=>(why=soft('c',a,b)));
       if(b){const on=i in keep?keep[i]:b.n===a.n;ask.push({i,x,b:b.r,why,on});if(!on)return}
@@ -430,15 +432,15 @@ function importC(){
     $('#pv').innerHTML='<label>Column barabar che? Khota hoy to badlo.</label><div class="tb"><table><tr>'+G.cols.map((c,i)=>'<th><select class="in" data-col="'+i+'" aria-label="Column '+(i+1)+'">'+Object.entries(COLS).map(([k,l])=>'<option value="'+k+'"'+(k===c?' selected':'')+'>'+l+'</option>').join('')+'</select></th>').join('')+'</tr>'+s.map(r=>'<tr>'+Array.from({length:n},(_,i)=>'<td>'+esc(r[i]||'')+'</td>').join('')+'</tr>').join('')+'</table></div>'+
       '<label class="ck"><input type="checkbox" id="hd"'+(G.head?' checked':'')+'> Pehli line heading che</label>'+
       (b.length?'<div class="miss">'+b.length+' transport naam list ma barabar nathi malta. Sachu transport pasand karo, khali rakhsho to pachhi bharashe.</div>'+b.slice(0,60).map(([k,x],i)=>'<label for="p'+i+'">'+esc(x.v)+' ('+x.n+' customer)</label><select class="in" id="p'+i+'" data-pick="'+esc(k)+'">'+tOpts(pick[k],'Khali rakho')+'</select>').join(''):'')+
-      (nom?'<div class="miss">'+nom+' customer ma sacho contact number nathi, etle e nahi umeray.</div>':'')+
+      (nom?'<div class="miss">'+nom+' customer ma contact number, city ke state nathi, etle e nahi umeray.</div>':'')+
       (dup?'<p class="meta">'+dup+' line ma e j customer farithi che, e ek j ganashe.</p>':'')+
       (ask.length?'<div class="miss">'+ask.length+' customer pehla thi hoy evu lage che. Alag customer hoy to tick rakho, tick vagar na nahi umeray.</div>'+ask.map(q=>'<label class="ck"><input type="checkbox" data-k="'+q.i+'"'+(q.on?' checked':'')+'><span>'+esc(say('c',q.x))+'<small>'+esc(q.why)+': '+esc(say('c',q.b))+'</small></span></label>').join(''):'');
     $('#sv').textContent=out.length-dup+' customer umero';$('#sv').classList.toggle('hide',!out.length);
-    $('#m').textContent=out.length?'':nom?'Contact number no column pasand karo':'Customer naam no column pasand karo';
+    $('#m').textContent=out.length?'':nom?'Contact number, city ane state na column pasand karo':'Customer naam no column pasand karo';
   };
   $('#pt').oninput=()=>{g=grid($('#pt').value);pick={};keep={};if(g.length)G=guess(g);draw()};
   $('#pv').onchange=e=>{const t=e.target;if(t.dataset.col!==undefined){const i=+t.dataset.col;G.cols=G.cols.map((c,j)=>j===i?t.value:c===t.value?'':c)}else if(t.dataset.k!==undefined)keep[t.dataset.k]=t.checked;else if(t.id==='hd'){G.head=t.checked;keep={}}else if(t.dataset.pick!==undefined)pick[t.dataset.pick]=t.value;draw()};
-  $('#sv').onclick=()=>run($('#sv'),async()=>{const o=await api('cimport',{rows:build().out});D.cust=o.cust;setView('c');toast(o.added+' nava, '+o.updated+' sudharya'+(o.badMobile?', '+o.badMobile+' mobile khota hata etle khali':'')+(o.noMobile?', '+o.noMobile+' ma number nathi etle na umerya':'')+(o.unclear?', '+o.unclear+' ma city khali che etle na umerya':'')+' ✓')});
+  $('#sv').onclick=()=>run($('#sv'),async()=>{const o=await api('cimport',{rows:build().out});D.cust=o.cust;setView('c');toast(o.added+' nava, '+o.updated+' sudharya'+(o.badMobile?', '+o.badMobile+' mobile khota hata etle khali':'')+(o.noMobile||o.noPlace?', '+((o.noMobile||0)+(o.noPlace||0))+' ma number, city ke state nathi etle na umerya':'')+(o.unclear?', '+o.unclear+' ma city khali che etle na umerya':'')+' ✓')});
 }
 async function assign(ids,t,el){el.disabled=true;
   try{const o=await api('cimport',{rows:ids.map(ID=>({ID,Transport1:t}))});D.cust=o.cust;ls('ne_transport',D);toast('Sheet ma save thayu ✓')}catch(e){toast(e.message)}
