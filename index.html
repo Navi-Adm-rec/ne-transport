@@ -132,24 +132,16 @@ const place=c=>[c.City,c.State].filter(Boolean).join(', ');
 const tel=(p,l)=>'<a href="tel:'+esc(p)+'">📞 '+esc(l||p)+'</a>';
 const wa=p=>/^[6-9]\d{9}$/.test(p||'')?'<a target="_blank" rel="noopener" href="https://wa.me/91'+esc(p)+'">WhatsApp</a>':'';
 const mapUrl=r=>/^https:\/\//i.test(r.MapsLink)?r.MapsLink:r.Location?'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(r.Transport+' '+r.Location):'';
-const map=r=>mapUrl(r)?'<button class="ed mp" data-m="'+esc(r.ID)+'">Map ▾</button>':'';
-const UA=navigator.userAgent,OS=/Android/i.test(UA)?'a':/iPhone|iPad|iPod/.test(UA)||(/Mac/.test(UA)&&navigator.maxTouchPoints>1)?'i':'pc';
-// Google Maps sivay ni app link mathi jagya leti nathi, etle address copy karine app kholiye. Phone ma store page nu Open button app khole che.
-const store=(a,i,w)=>OS==='a'?'https://play.google.com/store/apps/details?id='+a:OS==='i'?'https://apps.apple.com/in/app/id'+i:w;
-const APPS=[['Porter','📦','Parcel / tempo',store('com.theporter.android.customerapp','1109398410','https://porter.in/')],['Rapido','🏍️','Bike / auto',store('com.rapido.passenger','1198464606','')],
-  ['Uber','🚗','Cab / auto',OS==='pc'?'https://m.uber.com/':'https://m.uber.com/ul/?action=setPickup&pickup=my_location'],['Ola','🚕','Cab / auto',store('com.olacabs.customer','539179365','https://book.olacabs.com/')]];
-function copy(){const i=$('#mt');let ok=false;i.focus();i.select();i.setSelectionRange(0,999);try{ok=document.execCommand('copy')}catch(e){}
-  if(!ok&&navigator.clipboard)navigator.clipboard.writeText(i.value).catch(()=>{});i.blur();toast('Address copy thayu. App ma drop location ma Paste karo.')}
+// Android ma menu (Google Maps / phone ni biji app). PC ane iPhone ma Google Maps sidhu khule.
+const GEO=/Android/i.test(navigator.userAgent);
+const map=r=>!mapUrl(r)?'':GEO?'<button class="ed mp" data-m="'+esc(r.ID)+'">Map ▾</button>':'<a target="_blank" rel="noopener" href="'+esc(mapUrl(r))+'">Map</a>';
 function menuM(r){
-  const row=(href,ic,n,sub,x='')=>'<a class="ap" target="_blank" rel="noopener" href="'+esc(href)+'"'+x+'><span>'+ic+'</span><span><b>'+n+'</b><small>'+sub+'</small></span></a>';
-  open_(esc(tName(r)),row(mapUrl(r),'📍','Google Maps',/^https:/i.test(r.MapsLink)?'Sidhi jagya khulshe':'Lakhelu location shodhshe')+
+  const row=(x,ic,n,sub)=>'<a class="ap" '+x+'><span>'+ic+'</span><span><b>'+n+'</b><small>'+sub+'</small></span></a>';
+  open_(esc(tName(r)),row('target="_blank" rel="noopener" href="'+esc(mapUrl(r))+'"','📍','Google Maps',/^https:/i.test(r.MapsLink)?'Sidhi jagya khulshe':'Lakhelu location shodhshe')+
+    row('id="geo" href="#"','📱','Phone ni biji app','Niche nu address shodhshe')+
     '<label for="mt">Biji app mate address (jarur hoy to sudharo)</label><input class="in" id="mt" value="'+esc([r.Transport,r.Location].filter(Boolean).join(', '))+'">'+
-    (r.Location?'':'<div class="miss">Location lakhelu nathi, etle fakt naam copy thashe. Pehla Google Maps ma jagya joi lo.</div>')+
-    '<p class="meta">Niche ni app dabavsho etle address copy thashe ane app khulshe. App ma <strong>drop location</strong> ma Paste karo.'+(OS==='pc'?'':' Store nu page khule to <strong>Open</strong> dabavo.')+'</p>'+
-    APPS.filter(a=>a[3]).map(a=>row(a[3],a[1],a[0],a[2],' data-cp')).join('')+
-    (OS==='pc'?'<p class="meta">Rapido fakt phone ma chale che.</p>':'')+(OS==='a'?row('geo:0,0?q='+encodeURIComponent(r.Transport+' '+r.Location),'📱','Phone ni biji app','Tamara phone ma je map app hoy te',' data-geo'):''));
-  $('#sheet').querySelectorAll('[data-cp]').forEach(a=>a.onclick=copy);
-  const g=$('#sheet').querySelector('[data-geo]');if(g){g.removeAttribute('target');g.onclick=()=>{g.href='geo:0,0?q='+encodeURIComponent($('#mt').value)}}
+    (r.Location?'':'<div class="miss">Location lakhelu nathi, etle biji app fakt naam thi shodhshe.</div>'));
+  const g=$('#geo'),set=()=>{g.href='geo:0,0?q='+encodeURIComponent($('#mt').value)};set();$('#mt').oninput=set;
 }
 const tName=r=>r.Transport+(D.rows.some(z=>z!==r&&z.Transport===r.Transport)&&r.Location?' ('+r.Location+')':'');
 const tOpts=(sel,first)=>'<option value="">'+first+'</option>'+[...D.rows].sort((a,b)=>a.Transport.localeCompare(b.Transport)).map(r=>'<option value="'+esc(r.ID)+'"'+(r.ID===sel?' selected':'')+'>'+esc(tName(r))+'</option>').join('');
