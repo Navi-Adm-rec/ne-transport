@@ -71,6 +71,7 @@ header .logo{flex:none;width:38px;height:36px;margin-left:6px}
 .tr{border-top:1px solid var(--line);margin-top:12px;padding-top:12px}.tr b{font-size:15px}.tr .act{margin-top:8px}
 .mp{color:var(--blue)}.ap{display:flex;align-items:center;gap:12px;padding:10px 12px;margin-top:8px;border:1px solid var(--line);border-radius:6px;background:var(--ctl);color:var(--text);text-decoration:none;font-size:22px}.ap>span:first-child{flex:none;width:56px;text-align:center}.ap img{display:block;width:56px;height:56px;border-radius:10px}.ap b{display:block;font-size:15px;font-weight:600}.ap small{display:block;font-size:13px;color:var(--muted)}
 .by{border-top:1px solid var(--line);margin-top:12px;padding-top:8px;font-size:12px;color:var(--muted)}.by b{font-weight:500;color:var(--text)}
+.nos{margin-top:12px;padding:10px 12px;border:1px solid var(--line);border-radius:6px}.nos small{display:block;font-size:12px;color:var(--muted)}.nos b{font-size:15px;font-weight:600;overflow-wrap:anywhere}.nos .no{color:var(--warn)}.act:empty{display:none}
 .one{margin-top:12px}.ln{color:var(--blue);text-decoration:none}.act .ed{padding:9px 12px}
 .tb{overflow:auto;border:1px solid var(--line);border-radius:6px}.tb table{border-collapse:collapse;font-size:13px}.tb th,.tb td{padding:6px;text-align:left;white-space:nowrap;max-width:200px;overflow:hidden;text-overflow:ellipsis;border-bottom:1px solid var(--line)}.tb .in{padding:7px;min-width:135px;font-size:14px}
 .ck{display:flex;align-items:center;gap:8px}.ck input{width:20px;height:20px;flex:none}.ck small{display:block;font-weight:400;color:var(--muted)}
@@ -83,7 +84,7 @@ header .logo{flex:none;width:38px;height:36px;margin-left:6px}
 <button class="btn" id="lB">Login</button><div class="msg" id="lm" role="alert"></div></form>
 <div id="app" class="hide">
 <header><div class="logo" role="img" aria-label="Navi Energy"></div><div><b>Transport</b><small id="cnt">&nbsp;</small></div><button type="button" class="ib th"></button><button class="ib" id="bRef" aria-label="Refresh">⟳</button><button class="ib" id="bOut" aria-label="Logout">⏻</button></header>
-<nav id="tabs" aria-label="Vibhag"><button data-v="c">Customer</button><button data-v="t">Transport</button></nav>
+<nav id="tabs" aria-label="Vibhag"><button data-v="c">Customer</button><button data-v="t">Transport</button><button data-v="p">Parcel</button></nav>
 <main>
   <input class="in" id="q" type="search" placeholder="City, state, naam ke number shodho" aria-label="Shodho" autocomplete="off">
   <div class="chips" id="chips"></div>
@@ -106,7 +107,7 @@ let TOKEN=null;
   try{localStorage.removeItem('ne_token')}catch(e){}
   TOKEN=ls('ne_transport_token');
 }
-let D=ls('ne_transport')||{rows:[],can:{}}, V=ls('ne_transport_tab')==='c'?'c':'t', F='all', CT='', LIM=60, DUP=new Set(), loaded=false, tt;
+let D=ls('ne_transport')||{rows:[],can:{}}, V=['c','p'].includes(ls('ne_transport_tab'))?ls('ne_transport_tab'):'t', F='all', CT='', LIM=60, DUP=new Set(), loaded=false, tt;
 function logout(m){TOKEN=null;D={rows:[],can:{}};loaded=false;try{localStorage.removeItem('ne_transport_token');localStorage.removeItem('ne_transport')}catch(e){} close_();$('#app').classList.add('hide');$('#login').classList.remove('hide');$('#lm').textContent=m||''}
 const MISS={Location:'location',MapsLink:'Maps link',Coverage:'coverage',Delivery:'door/godown',RatePerKg:'rate',MinCharge:'min. charge',GSTIN:'GSTIN/ID',Priority:'main/backup'};
 const missing=r=>Object.keys(MISS).filter(k=>!r[k]).map(k=>MISS[k]);
@@ -129,6 +130,8 @@ const hit=(w,a)=>{const t=a.join(' ').toLowerCase();return w.every(x=>t.includes
 const tById=id=>D.rows.find(r=>r.ID===id);
 const custs=()=>D.cust||[];
 const mine=r=>loaded&&D.can.edit&&(!(D.v>=8)||r.own);   // potanu record ke Admin
+const parcels=()=>D.parcels||[];
+const mineP=p=>loaded&&D.can.parcel&&p.own;
 const boss=()=>loaded&&(D.can.admin??D.can.del);
 const STATES='ANDHRA PRADESH,ARUNACHAL PRADESH,ASSAM,BIHAR,CHHATTISGARH,GOA,GUJARAT,HARYANA,HIMACHAL PRADESH,JHARKHAND,KARNATAKA,KERALA,MADHYA PRADESH,MAHARASHTRA,MANIPUR,MEGHALAYA,MIZORAM,NAGALAND,ODISHA,PUNJAB,RAJASTHAN,SIKKIM,TAMIL NADU,TELANGANA,TRIPURA,UTTAR PRADESH,UTTARAKHAND,WEST BENGAL,ANDAMAN AND NICOBAR,CHANDIGARH,DADRA AND NAGAR HAVELI AND DAMAN AND DIU,DELHI,JAMMU AND KASHMIR,LADAKH,LAKSHADWEEP,PUDUCHERRY'.split(',');
 const place=c=>[c.City,c.State].filter(Boolean).join(', ');
@@ -167,15 +170,15 @@ async function trash(){
 }
 function render(){
   document.querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===V));
-  const c=V==='c',chip=(f,l)=>'<button class="chip'+(F===f?' on':'')+'" data-f="'+f+'">'+l+'</button>';
-  $('#q').placeholder=c?'Customer, city, state ke transport':'City, state, naam ke number shodho';
-  $('#chips').innerHTML=c?(CT&&tById(CT)?'<button class="chip on" data-x>'+esc(tById(CT).Transport)+' ✕</button>':'')+chip('all','Badha')+chip('miss','Transport baki')+(boss()&&D.cust?'<button class="chip" data-i>Excel mathi umero</button>':'')
+  const c=V==='c',P=V==='p',chip=(f,l)=>'<button class="chip'+(F===f?' on':'')+'" data-f="'+f+'">'+l+'</button>';
+  $('#q').placeholder=P?'Party, saman, transport, invoice ke LR number':c?'Customer, city, state ke transport':'City, state, naam ke number shodho';
+  $('#chips').innerHTML=P?chip('all','Badha')+chip('lr','LR baki '+parcels().filter(p=>!p.LRNo).length):c?(CT&&tById(CT)?'<button class="chip on" data-x>'+esc(tById(CT).Transport)+' ✕</button>':'')+chip('all','Badha')+chip('miss','Transport baki')+(boss()&&D.cust?'<button class="chip" data-i>Excel mathi umero</button>':'')
     :chip('all','Badha')+chip('main','Main')+chip('miss','Vigat baki');
   if(loaded&&D.can.admin)$('#chips').insertAdjacentHTML('beforeend','<button class="chip" data-tr>Delete thayela</button>');
-  DUP=dups(V);if(DUP.size)$('#chips').insertAdjacentHTML('beforeend',chip('dup','⚠ Duplicate '+DUP.size));else if(F==='dup'){F='all';return render()}
-  $('#bAdd').textContent=c?'＋ Navo customer':'＋ Navo transport';
-  $('#bAdd').classList.toggle('hide',!(loaded&&D.can.edit&&(!c||D.cust)));
-  c?renderC():renderT();
+  DUP=P?new Set():dups(V);if(DUP.size)$('#chips').insertAdjacentHTML('beforeend',chip('dup','⚠ Duplicate '+DUP.size));else if(F==='dup'){F='all';return render()}
+  $('#bAdd').textContent=P?'＋ Navo parcel':c?'＋ Navo customer':'＋ Navo transport';
+  $('#bAdd').classList.toggle('hide',!(loaded&&(P?D.can.parcel&&D.parcels:D.can.edit&&(!c||D.cust))));
+  P?renderP():c?renderC():renderT();
 }
 function renderT(){
   const q=words(),n={};custs().forEach(c=>new Set([c.Transport1,c.Transport2]).forEach(t=>{if(t)n[t]=(n[t]||0)+1}));
@@ -253,6 +256,68 @@ function formC(c){
   $('#fm').onsubmit=e=>{e.preventDefault();const row=vals(c);if(!dupOk('c',row,c))return;
     run($('#sv'),async()=>{const o=await api('csave',{row});D.cust=custs().filter(z=>z.ID!==o.ID).concat(o);toast('Sheet ma save thayu ✓')})};
   if($('#dl'))$('#dl').onclick=()=>{if(confirm(c.Customer+' delete karvu che?'))run($('#dl'),async()=>{await api('cdelete',{id:c.ID,updatedAt:c.UpdatedAt});D.cust=custs().filter(z=>z.ID!==c.ID);toast('Delete thayu ✓')})};
+}
+// ---- Parcel: kayo saman, kai party ne, kaya transport ma, invoice ane LR ----
+const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+const day=s=>{const d=new Date(s+'T00:00:00');return isNaN(d)?s:d.toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})};
+const ago=s=>Math.round((new Date(today())-new Date(s))/864e5);
+const pT=p=>{const t=tById(p.TransportID);return t&&t.Transport===p.Transport?tName(t):p.Transport};
+const cLab=c=>c.Customer+(c.City?' ('+c.City+')':'');
+const nk=v=>String(v||'').toUpperCase().replace(/\s/g,'');
+function renderP(){
+  if(loaded&&!D.parcels){$('#cnt').textContent='';$('#list').innerHTML='<div class="empty">Parcel mate script nu navu version Deploy karvanu baki che.</div>';return}
+  const w=words(),all=parcels(),rows=all.filter(p=>(F!=='lr'||!p.LRNo)&&hit(w,[p.Customer,p.City,pT(p),p.Goods,p.InvoiceNo,p.LRNo,p.Note,day(p.Date)])).sort((a,b)=>b.Date.localeCompare(a.Date)||b.ID.localeCompare(a.ID,'en',{numeric:true}));
+  const more=(D.pn||0)>all.length;
+  $('#cnt').textContent=rows.length+' / '+Math.max(D.pn||0,all.length)+' parcel';
+  $('#list').innerHTML=(rows.slice(0,LIM).map(p=>{const t=tById(p.TransportID),n=ago(p.Date);
+    return '<div class="card"><div class="top"><b>'+esc(p.Customer)+'</b>'+(mineP(p)?'<button class="ed" data-pe="'+esc(p.ID)+'">Edit</button>':'')+'</div>'+
+    '<div class="meta">📅 '+esc(day(p.Date))+(p.City?' · 📍 '+esc(p.City):'')+'</div>'+
+    '<div class="meta">📦 <strong>'+esc(p.Goods)+'</strong>'+(p.Packages?' · '+esc(p.Packages)+' nag':'')+'</div>'+
+    '<div class="meta">🚚 <strong>'+esc(pT(p))+'</strong></div>'+
+    '<div class="two nos"><div><small>Invoice number</small><b>'+esc(p.InvoiceNo)+'</b></div><div><small>LR number</small><b'+(p.LRNo?'>'+esc(p.LRNo):' class="no">Baki'+(n>0?', '+n+' divas thi':''))+'</b></div></div>'+
+    (p.Note?'<div class="meta">'+esc(p.Note)+'</div>':'')+
+    '<div class="act">'+(loaded&&p.lr&&(!p.LRNo||!mineP(p))?'<button class="ed" data-lr="'+esc(p.ID)+'">'+(p.LRNo?'LR sudharo':'LR number lakho')+'</button>':'')+(!p.LRNo&&t&&t.Contact1?tel(t.Contact1,'Transport ne call'):'')+'</div>'+by(p)+'</div>'}).join('')
+    ||'<div class="empty">'+(w.length?'"'+esc($('#q').value.trim())+'" mate koi parcel nathi.':F==='lr'?'Koi LR baki nathi ✓':'Haju koi parcel lakhelu nathi.')+'</div>')+
+    (rows.length>LIM?'<button class="btn red" id="more" style="color:var(--text)">Vadhu batavo ('+(rows.length-LIM)+' baki)</button>':'')+
+    (more?'<button class="btn red" data-old style="color:var(--text)">Juna '+(D.pn-all.length)+' parcel ma pan juo</button>':'');
+}
+async function older(b){b.disabled=true;try{D.parcels=await api('pall');D.pn=D.parcels.length}catch(e){toast(e.message)}render()}
+const putP=o=>{const had=parcels().some(z=>z.ID===o.ID);D.parcels=parcels().filter(z=>z.ID!==o.ID).concat(o);if(!had)D.pn=(D.pn||0)+1};
+function askNo(row,id){   // e j invoice athva LR biji entry ma hoy to puchhe
+  const o=parcels().filter(p=>p.ID!==id),a=row.InvoiceNo?o.filter(p=>nk(p.InvoiceNo)===nk(row.InvoiceNo)):[],l=row.LRNo?o.filter(p=>p.TransportID===row.TransportID&&nk(p.LRNo)===nk(row.LRNo)):[];
+  const f=(t,x)=>x.length?t+' pehlethi lakhelo che:\n'+x.slice(0,3).map(p=>'• '+p.Customer+', '+pT(p)+', '+day(p.Date)).join('\n')+'\n\n':'',m=f('Invoice '+row.InvoiceNo,a)+f('LR '+row.LRNo,l);
+  return !m||confirm(m+'Toy save karvu che?');
+}
+function formP(p){
+  const n=!p;p=p||{Date:today()};
+  const lab=p.Customer?cLab(p):'',gone=p.TransportID&&!tById(p.TransportID);
+  open_(n?'Navo parcel':'Parcel edit','<form id="fm">'+
+    '<div><label for="fParty">Party *</label><input class="in" id="fParty" value="'+esc(lab)+'" list="pts" maxlength="160" autocomplete="off" placeholder="Naam lakho, list mathi pasand karo" required></div><datalist id="pts">'+[...custs()].sort((a,b)=>a.Customer.localeCompare(b.Customer)).map(c=>'<option value="'+esc(cLab(c))+'">').join('')+'</datalist>'+
+    '<div><label for="fTransportID">Transport *</label><select class="in" id="fTransportID" required>'+tOpts(p.TransportID,'Pasand karo')+(gone?'<option value="'+esc(p.TransportID)+'" selected>'+esc(p.Transport)+' (delete thayelu)</option>':'')+'</select></div>'+
+    inp(p,'Goods','Kayo saman *','maxlength="200" required placeholder="Solar panel, inverter, ACDB"')+
+    '<div class="two">'+inp(p,'Packages','Ketla nag','maxlength="30" inputmode="numeric"')+inp(p,'Date','Tarikh *','type="date" required max="'+today()+'"')+
+    inp(p,'InvoiceNo','Invoice number *','maxlength="80" required autocomplete="off"')+inp(p,'LRNo','LR number','maxlength="80" autocomplete="off" placeholder="Pachhi pan lakhay"')+'</div>'+
+    inp(p,'Note','Note','maxlength="300"')+
+    '<div class="msg" id="m" role="alert"></div><button class="btn" id="sv">Save</button>'+(n?'':'<button type="button" class="btn red" id="dl">Delete</button>')+'</form>');
+  const find=v=>{const u=v.trim().toUpperCase(),a=custs().filter(c=>cLab(c).toUpperCase()===u);if(a.length)return a;return custs().filter(c=>dk(c.Customer)===dk(u))};
+  let auto='';const T=$('#fTransportID');
+  $('#fParty').onchange=()=>{$('#m').textContent='';const a=find($('#fParty').value);if(a.length!==1||(T.value&&T.value!==auto))return;auto=tById(a[0].Transport1)?a[0].Transport1:'';T.value=auto};   // party nu main transport jaate aave
+  $('#fm').onsubmit=e=>{e.preventDefault();const row=vals(p),v=row.Party.trim();delete row.Party;$('#m').textContent='';
+    if(!n&&v===lab){row.CustomerID=p.CustomerID;row.Customer=p.Customer}
+    else{const a=find(v);
+      if(a.length>1){$('#m').textContent='Aa naam ni '+a.length+' party che. List mathi city vali line pasand karo.';return}
+      if(!a.length&&!confirm('"'+v+'" customer list ma nathi. Spelling check karo.\n\nOK = aa j naam thi parcel save karo, Cancel = pachha jao'))return;
+      row.CustomerID=a.length?a[0].ID:'';row.Customer=a.length?a[0].Customer:v}
+    if((n||nk(row.InvoiceNo)!==nk(p.InvoiceNo)||nk(row.LRNo)!==nk(p.LRNo))&&!askNo(row,p.ID))return;
+    run($('#sv'),async()=>{putP(await api('psave',{row}));toast(row.LRNo.trim()?'Sheet ma save thayu ✓':'Save thayu ✓ LR male tyare "LR baki" ma lakhjo')})};
+  if($('#dl'))$('#dl').onclick=()=>{if(confirm(p.Customer+' nu parcel (invoice '+p.InvoiceNo+') delete karvu che?'))run($('#dl'),async()=>{await api('pdelete',{id:p.ID,updatedAt:p.UpdatedAt});D.parcels=parcels().filter(z=>z.ID!==p.ID);D.pn=Math.max(0,(D.pn||1)-1);toast('Delete thayu ✓')})};
+}
+function formLR(p){
+  open_('LR number','<form id="fm"><div class="meta"><strong>'+esc(p.Customer)+'</strong><br>'+esc(pT(p))+' · '+esc(day(p.Date))+'<br>'+esc(p.Goods)+' · Invoice '+esc(p.InvoiceNo)+'</div>'+
+    inp(p,'LRNo','LR number *','maxlength="80" required autocomplete="off"')+'<div class="msg" id="m" role="alert"></div><button class="btn" id="sv">Save</button></form>');
+  $('#fLRNo').focus();
+  $('#fm').onsubmit=e=>{e.preventDefault();const lr=$('#fLRNo').value;if(nk(lr)!==nk(p.LRNo)&&!askNo({LRNo:lr,TransportID:p.TransportID},p.ID))return;
+    run($('#sv'),async()=>{putP(await api('plr',{id:p.ID,lr,old:p.LRNo}));toast('LR save thayo ✓')})};
 }
 // Excel / Google Sheet mathi copy karelu lakhan table ma badle
 function grid(t){
@@ -339,12 +404,12 @@ async function one(id,t,el){const c=custs().find(z=>z.ID===id);if(!c||!t)return;
   try{const o=await api('csave',{row:{...c,Transport1:t,Transport2:tById(c.Transport2)&&c.Transport2!==t?c.Transport2:''}});D.cust=custs().map(z=>z.ID===o.ID?o:z);ls('ne_transport',D);toast(c.Customer+': '+tById(t).Transport+' ✓')}catch(e){toast(e.message);if(e.code==='STALE')load()}
   render()}
 $('#list').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
-  if(d.m)menuM(tById(d.m));else if(d.e)form(D.rows.find(r=>r.ID===d.e));else if(d.ce)formC(custs().find(c=>c.ID===d.ce));else if(d.c)setView('c',d.c);else if('i' in d)importC();else if(b.id==='more'){LIM+=200;render()}};
+  if(d.pe)formP(parcels().find(p=>p.ID===d.pe));else if(d.lr)formLR(parcels().find(p=>p.ID===d.lr));else if('old' in d)older(b);else if(d.m)menuM(tById(d.m));else if(d.e)form(D.rows.find(r=>r.ID===d.e));else if(d.ce)formC(custs().find(c=>c.ID===d.ce));else if(d.c)setView('c',d.c);else if('i' in d)importC();else if(b.id==='more'){LIM+=200;render()}};
 $('#list').onchange=e=>{const t=e.target;if(t.dataset.one)one(t.dataset.one,t.value,t);
   else if(t.id==='bk'&&t.value){const r=shownC();if(confirm(r.length+' customer ne '+tById(t.value).Transport+' aapvu che?'))assign(r.map(c=>c.ID),t.value,t);else t.value=''}};
 $('#chips').onclick=e=>{const b=e.target.closest('button');if(!b)return;if('i' in b.dataset)return importC();if('tr' in b.dataset)return trash();if('x' in b.dataset)CT='';else F=b.dataset.f;LIM=60;render()};
 $('#tabs').onclick=e=>{const b=e.target.closest('[data-v]');if(b)setView(b.dataset.v)};
-$('#q').oninput=()=>{LIM=60;render()};$('#bAdd').onclick=()=>V==='c'?formC(null):form(null);$('#bRef').onclick=()=>load(true);$('#bOut').onclick=()=>{if(confirm('Logout karvu che?'))logout()};$('#back').onclick=tryClose;
+$('#q').oninput=()=>{LIM=60;render()};$('#bAdd').onclick=()=>V==='p'?formP(null):V==='c'?formC(null):form(null);$('#bRef').onclick=()=>load(true);$('#bOut').onclick=()=>{if(confirm('Logout karvu che?'))logout()};$('#back').onclick=tryClose;
 function start(){$('#login').classList.add('hide');$('#app').classList.remove('hide');if(D.rows.length)render();load();porterBack()}
 $('#login').onsubmit=async e=>{e.preventDefault();const b=$('#lB'),m=$('#lm');m.textContent='';b.disabled=true;
   try{TOKEN=(await api('login',{username:$('#lM').value,pin:$('#lP').value})).token;ls('ne_transport_token',TOKEN);$('#list').innerHTML='<div class="empty">Load thay che…</div>';start()}
