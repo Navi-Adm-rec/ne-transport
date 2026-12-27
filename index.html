@@ -121,7 +121,7 @@ async function api(action,b){
   let j,res;const tk=TOKEN;
   try{res=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action,token:TOKEN,...b})})}catch(e){throw new Error('Internet connection check karo')}
   try{j=await res.json()}catch(e){throw new Error('Server javab khoto che. Deployment check karo.')}
-  if(!j.ok){ if(j.code==='AUTH'&&tk===TOKEN)logout('Farithi login karo'); const x=new Error(j.error);x.code=j.code;throw x}
+  if(!j.ok){ if(j.code==='AUTH'&&tk===TOKEN)logout('Farithi login karo'); const x=new Error(nameOnly(j.error));x.code=j.code;throw x}
   return j.data;
 }
 async function load(say){
@@ -168,12 +168,14 @@ function menuM(r,back){
 const tName=r=>r.Transport+(D.rows.some(z=>z!==r&&z.Transport===r.Transport)&&r.Location?' ('+r.Location+')':'');
 const tOpts=(sel,first)=>'<option value="">'+first+'</option>'+[...D.rows].sort((a,b)=>a.Transport.localeCompare(b.Transport)).map(r=>'<option value="'+esc(r.ID)+'"'+(r.ID===sel?' selected':'')+'>'+esc(tName(r))+'</option>').join('');
 const when=t=>{const d=new Date(t);return isNaN(d)?'':d.toLocaleString('en-IN',{day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit'})};
-const by=r=>{const l=(t,n,d)=>'<div>'+t+': <b>'+esc(n)+'</b>'+(when(d)?', '+when(d):'')+'</div>';
+// Sheet ma "Ramesh (Sales)" lakhay che, website par fakt naam. Sheet nu lakhan na badalvu: juna record no malik enathi olkhay che.
+const nameOnly=t=>String(t??'').replace(/ \((admin|sales|production|dispatch|accounts|service)\)/gi,'');
+const by=r=>{const l=(t,n,d)=>'<div>'+t+': <b>'+esc(nameOnly(n))+'</b>'+(when(d)?', '+when(d):'')+'</div>';
   const o=(r.CreatedBy?l('Umeryu',r.CreatedBy,r.CreatedAt):'')+(r.UpdatedBy&&r.UpdatedBy!=='setup'&&!(r.CreatedBy&&r.CreatedAt===r.UpdatedAt)?l('Chhello sudharo',r.UpdatedBy,r.UpdatedAt):'');
   return o?'<div class="by">'+o+'</div>':''};
 async function trash(){
   open_('Delete thayela record','<div id="tl" class="empty">Load thay che…</div>');
-  try{const a=await api('trash');const e=$('#tl');if(!e)return;e.className='';e.innerHTML=a.map(x=>'<div class="tr"><b>'+esc(x.name)+'</b><div class="meta">'+esc([x.type,x.place].filter(Boolean).join(', '))+'</div><div class="meta">Delete karyu: <strong>'+esc(x.by)+'</strong>'+(when(x.at)?', '+when(x.at):'')+'</div></div>').join('')||'<div class="empty">Haju kai delete nathi thayu.</div>'}
+  try{const a=await api('trash');const e=$('#tl');if(!e)return;e.className='';e.innerHTML=a.map(x=>'<div class="tr"><b>'+esc(x.name)+'</b><div class="meta">'+esc([x.type,x.place].filter(Boolean).join(', '))+'</div><div class="meta">Delete karyu: <strong>'+esc(nameOnly(x.by))+'</strong>'+(when(x.at)?', '+when(x.at):'')+'</div></div>').join('')||'<div class="empty">Haju kai delete nathi thayu.</div>'}
   catch(e){if($('#tl'))$('#tl').textContent=e.message}
 }
 function render(){
@@ -396,7 +398,7 @@ const say=(k,r)=>[r[KIND[k].name],r[KIND[k].place],r[KIND[k].ph[0]]].filter(Bool
 function dupOk(k,row,old){
   const K=KIND[k],a=face(k,row),o=old&&old.ID?face(k,old):null,nm=!o||o.n!==a.n||o.p!==a.p,ph=!o||a.ph.some(x=>!o.ph.includes(x));if(!nm&&!ph)return true;
   const all=(k==='t'?D.rows:custs()).filter(r=>r.ID!==row.ID).map(r=>face(k,r)),h=nm&&all.find(b=>hard(a,b));
-  if(h){$('#m').textContent='"'+say(k,h.r)+'" pehlethi che. Navu na banavo, '+(mine(h.r)?'ene Edit karo.':'e '+(h.r.CreatedBy||'Admin')+' nu record che, badlav mate emne ke Admin ne kaho.')+(a.p&&h.p?'':' Biji branch hoy to banne ma '+K.place.toLowerCase()+' lakho.');return false}
+  if(h){$('#m').textContent='"'+say(k,h.r)+'" pehlethi che. Navu na banavo, '+(mine(h.r)?'ene Edit karo.':'e '+(nameOnly(h.r.CreatedBy)||'Admin')+' nu record che, badlav mate emne ke Admin ne kaho.')+(a.p&&h.p?'':' Biji branch hoy to banne ma '+K.place.toLowerCase()+' lakho.');return false}
   const s=all.map(b=>[b,soft(k,a,b)]).filter(([,w])=>w&&(nm||w==='number same'));
   return !s.length||confirm('Aavu record pehlethi che:\n\n'+s.slice(0,5).map(([b,w])=>'• '+say(k,b.r)+' ('+w+')').join('\n')+(s.length>5?'\n… ane bija '+(s.length-5):'')+'\n\nAa alag j che? OK = save karo, Cancel = pachha jao');
 }
