@@ -3,54 +3,72 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#1B7A3D">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#010409">
 <title>Transport - Navi Energy</title>
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
+<script>
+// Theme: pehli var dark, pachhi je pasand karo e yaad rahe
+function setTheme(t,save){
+  t=t==='light'?'light':'dark';document.documentElement.dataset.theme=t;
+  document.querySelector('meta[name=theme-color]').content=t==='light'?'#f6f8fa':'#010409';
+  document.querySelectorAll('.th').forEach(b=>{b.textContent=t==='light'?'☾':'☀';b.setAttribute('aria-label',t==='light'?'Dark theme karo':'Light theme karo');b.title=b.getAttribute('aria-label')});
+  if(save)try{localStorage.setItem('ne_transport_theme',t)}catch(e){}
+}
+{let t;try{t=localStorage.getItem('ne_transport_theme')}catch(e){} setTheme(t)}
+</script>
 <style>
-:root{--g:#1B7A3D;--gl:#E7F4EB;--bg:#F5F8F5;--text:#17251C;--muted:#5C6B61;--line:#DCE5DE;--red:#B93232;--warn:#8A5A00;--wl:#FFF4D9}
+/* Rang: GitHub na potana dark ane light theme (Primer) */
+:root{color-scheme:dark;--bg:#0d1117;--head:#010409;--card:#151b23;--ctl:#212830;--text:#f0f6fc;--muted:#9198a1;--line:#3d444d;--btn:#238636;--btnh:#29903b;--green:#3fb950;--blue:#4493f8;--focus:#1f6feb;--red:#f85149;--warn:#d29922;--wbg:rgba(187,128,9,.15);--wline:rgba(187,128,9,.4);--del:#fa5e55;--shade:rgba(1,4,9,.75);--shadow:rgba(1,4,9,.8)}
+:root[data-theme=light]{color-scheme:light;--bg:#fff;--head:#f6f8fa;--card:#fff;--ctl:#f6f8fa;--text:#1f2328;--muted:#59636e;--line:#d1d9e0;--btn:#1f883d;--btnh:#1c8139;--green:#1a7f37;--blue:#0969da;--focus:#0969da;--red:#d1242f;--warn:#9a6700;--wbg:#fff8c5;--wline:rgba(212,167,44,.4);--del:#d1242f;--shade:rgba(31,35,40,.5);--shadow:rgba(31,35,40,.25)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text)}
+body{margin:0;font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans",Helvetica,Arial,sans-serif;background:var(--bg);color:var(--text)}
 button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
+button:focus-visible,a:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .hide{display:none!important}
-header{position:sticky;top:0;z-index:5;background:var(--g);color:#fff;padding:calc(env(safe-area-inset-top) + 8px) 8px 8px;display:flex;align-items:center}
-header div{flex:1;min-width:0}header b{display:block;font-size:18px}header small{opacity:.85;font-size:13px}
-.ib{background:none;border:0;color:#fff;font-size:21px;width:46px;height:46px;border-radius:10px}
-main{max-width:760px;margin:0 auto;padding:12px 12px 100px}
-.in{width:100%;padding:12px 13px;border:1.5px solid var(--line);border-radius:11px;background:#fff;font-size:16px}
-.in:focus{outline:2px solid var(--g);outline-offset:-1px}
-.chips{display:flex;gap:8px;margin:10px 0 12px;overflow:auto}
-.chip{border:1.5px solid var(--line);background:#fff;border-radius:20px;padding:8px 13px;font-size:14px;font-weight:600;white-space:nowrap}
-.chip.on{background:var(--g);border-color:var(--g);color:#fff}
-.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:13px;margin-bottom:10px}
-.top{display:flex;gap:8px;align-items:flex-start}.top b{flex:1;font-size:16px;overflow-wrap:anywhere}
-.ed{border:0;background:var(--gl);color:var(--g);font-weight:700;border-radius:9px;padding:8px 14px;font-size:14px}
-.tag{font-size:12px;font-weight:700;border-radius:20px;padding:3px 9px;background:var(--gl);color:var(--g)}
-.meta{font-size:14px;color:var(--muted);margin-top:4px;overflow-wrap:anywhere}.meta strong{color:var(--text)}
-.miss{font-size:13px;color:var(--warn);background:var(--wl);border-radius:8px;padding:6px 9px;margin-top:8px}
-.act{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-.act a{text-decoration:none;color:var(--g);border:1.5px solid var(--g);border-radius:10px;padding:9px 12px;font-weight:600;font-size:14px}
-.fab{position:fixed;right:16px;bottom:calc(env(safe-area-inset-bottom) + 18px);background:var(--g);color:#fff;border:0;border-radius:28px;padding:15px 21px;font-weight:700;box-shadow:0 5px 16px rgba(0,0,0,.25);z-index:4}
-#back{position:fixed;inset:0;background:rgba(10,25,15,.5);z-index:20}
-#sheet{position:fixed;inset:auto 0 0;z-index:21;background:#fff;border-radius:20px 20px 0 0;max-height:92vh;overflow:auto;max-width:760px;margin:0 auto;padding:16px 16px calc(env(safe-area-inset-bottom) + 18px)}
-#sheet h2{margin:0;font-size:19px;flex:1}.hd{display:flex;align-items:center}.hd button{border:0;background:none;font-size:22px;width:44px;height:44px}
-label{display:block;font-size:13px;font-weight:600;color:var(--muted);margin:11px 0 5px}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.btn{width:100%;padding:14px;border:0;border-radius:12px;background:var(--g);color:#fff;font-weight:700;margin-top:16px}
-.btn.red{background:#FBEAEA;color:var(--red);margin-top:10px}.btn:disabled{opacity:.55}
+header{position:sticky;top:0;z-index:5;background:var(--head);border-bottom:1px solid var(--line);padding:calc(env(safe-area-inset-top) + 8px) 8px 8px;display:flex;align-items:center;gap:8px}
+header div{flex:1;min-width:0}header b{display:block;font-size:17px;font-weight:600}header small{color:var(--muted);font-size:13px}
+.ib{background:none;border:1px solid var(--line);color:var(--muted);font-size:18px;width:44px;height:44px;border-radius:6px}
+main{max-width:760px;margin:0 auto;padding:16px 12px 100px}
+.in{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg);font-size:16px}
+.in::placeholder{color:var(--muted);opacity:1}
+.in:focus{outline:2px solid var(--focus);outline-offset:-1px}
+.chips{display:flex;gap:8px;margin:12px 0;overflow:auto}
+.chip{border:1px solid var(--line);background:var(--ctl);border-radius:6px;padding:9px 14px;font-size:14px;font-weight:500;white-space:nowrap}
+.chip.on{background:var(--focus);border-color:var(--focus);color:#fff}
+.card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:14px 16px;margin-bottom:12px}
+.top{display:flex;gap:8px;align-items:center}.top b{flex:1;font-size:16px;font-weight:600;overflow-wrap:anywhere}
+.ed{border:1px solid var(--line);background:var(--ctl);font-weight:500;border-radius:6px;padding:8px 14px;font-size:14px}
+.tag{font-size:12px;font-weight:500;border:1px solid var(--line);border-radius:20px;padding:2px 9px;color:var(--green)}
+.meta{font-size:14px;color:var(--muted);margin-top:4px;overflow-wrap:anywhere}.meta strong{color:var(--text);font-weight:500}
+.miss{font-size:13px;color:var(--warn);background:var(--wbg);border:1px solid var(--wline);border-radius:6px;padding:6px 10px;margin-top:10px}
+.act{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.act a{text-decoration:none;color:var(--blue);background:var(--ctl);border:1px solid var(--line);border-radius:6px;padding:9px 12px;font-weight:500;font-size:14px}
+.fab{position:fixed;right:16px;bottom:calc(env(safe-area-inset-bottom) + 18px);background:var(--btn);color:#fff;border:1px solid rgba(255,255,255,.15);border-radius:6px;padding:13px 18px;font-weight:600;box-shadow:0 8px 24px var(--shadow);z-index:4}
+#back{position:fixed;inset:0;background:var(--shade);z-index:20}
+#sheet{position:fixed;inset:auto 0 0;z-index:21;background:var(--card);border:1px solid var(--line);border-bottom:0;border-radius:12px 12px 0 0;max-height:92vh;overflow:auto;max-width:760px;margin:0 auto;padding:16px 16px calc(env(safe-area-inset-bottom) + 18px)}
+#sheet h2{margin:0;font-size:18px;font-weight:600;flex:1}.hd{display:flex;align-items:center}.hd button{border:0;background:none;color:var(--muted);font-size:20px;width:44px;height:44px}
+label{display:block;font-size:14px;font-weight:500;margin:12px 0 6px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+.btn{width:100%;padding:12px;border:1px solid rgba(255,255,255,.15);border-radius:6px;background:var(--btn);color:#fff;font-weight:600;margin-top:16px}
+.btn.red{background:var(--ctl);border-color:var(--line);color:var(--del);margin-top:10px}.btn:disabled{opacity:.55}
+@media(hover:hover){.btn:not(.red):hover,.fab:hover{background:var(--btnh)}.ed:hover,.act a:hover,.ib:hover{border-color:var(--muted)}}
 .msg{color:var(--red);font-size:14px;margin-top:10px;text-align:center}
 .empty{text-align:center;color:var(--muted);padding:44px 14px}
-#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--text);color:#fff;border-radius:11px;padding:11px 17px;font-size:14px;z-index:50;max-width:90%}
-#login{max-width:380px;margin:12vh auto 0;padding:24px;background:#fff;border:1px solid var(--line);border-radius:18px}#login h1{margin:0;color:var(--g);font-size:23px}#login p{margin:4px 0 14px;color:var(--muted);font-size:14px}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ctl);border:1px solid var(--line);border-radius:6px;padding:11px 17px;font-size:14px;z-index:50;max-width:90%;box-shadow:0 8px 24px var(--shadow)}
+#login{max-width:360px;margin:12vh auto 0;padding:24px;background:var(--card);border:1px solid var(--line);border-radius:6px}#login h1{margin:0;font-size:22px;font-weight:600}#login p{margin:4px 0 14px;color:var(--muted);font-size:14px}
+@media(max-width:400px){#login{margin-left:16px;margin-right:16px}}
+#login{position:relative}#login .ib{position:absolute;top:16px;right:16px}
 </style>
 </head>
 <body>
-<form id="login" class="hide"><h1>Navi Energy</h1><p>Transport login. NE App no j mobile ane PIN nakho.</p>
-<label for="lM">Mobile number</label><input class="in" id="lM" type="tel" inputmode="numeric" maxlength="10" autocomplete="username" required>
+<form id="login" class="hide"><button type="button" class="ib th"></button><h1>Navi Energy</h1><p>Transport login. Tamaru username ane PIN nakho.</p>
+<label for="lM">Username</label><input class="in" id="lM" type="text" maxlength="40" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required>
 <label for="lP">PIN</label><input class="in" id="lP" type="password" inputmode="numeric" maxlength="6" autocomplete="current-password" required>
 <button class="btn" id="lB">Login</button><div class="msg" id="lm" role="alert"></div></form>
 <div id="app" class="hide">
-<header><div style="padding-left:8px"><b>Transport</b><small id="cnt">&nbsp;</small></div><button class="ib" id="bRef" aria-label="Refresh">⟳</button><button class="ib" id="bOut" aria-label="Logout">⏻</button></header>
+<header><div style="padding-left:8px"><b>Transport</b><small id="cnt">&nbsp;</small></div><button type="button" class="ib th"></button><button class="ib" id="bRef" aria-label="Refresh">⟳</button><button class="ib" id="bOut" aria-label="Logout">⏻</button></header>
 <main>
   <input class="in" id="q" type="search" placeholder="City, state, naam ke number shodho" aria-label="Shodho" autocomplete="off">
   <div class="chips" id="chips"><button class="chip on" data-f="all">Badha</button><button class="chip" data-f="main">Main</button><button class="chip" data-f="miss">Vigat baki</button></div>
@@ -63,18 +81,18 @@ label{display:block;font-size:13px;font-weight:600;color:var(--muted);margin:11p
 'use strict';
 // Settings
 const API='https://script.google.com/macros/s/AKfycbz2zirZECA63WUIToZBUhJJFeZAk5LAJOHr8AKlG5zcvhL0b8RgGE0rg3L22Et4naDtZg/exec';   // Transport data
-const LOGIN_API='https://script.google.com/macros/s/AKfycbw4Vxn6MjSozznDC4cuJbNDjlkl37MZ4YFjwna6viDP_7txWKR5sup6TBpwspgV5dC9/exec'; // NE App login
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ls=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}};
 let TOKEN=null;
-{ // NE App mathi khule to login sathe aave che; URL mathi tarat kadhi nakhiye
-  const u=new URL(location.href),t=u.searchParams.get('ne_token');
-  if(t){ls('ne_token',t);u.searchParams.delete('ne_token');history.replaceState(null,'',u)}
-  TOKEN=t||ls('ne_token');
+{ // Juno NE App login have vaparato nathi
+  const u=new URL(location.href);
+  if(u.searchParams.has('ne_token')){u.searchParams.delete('ne_token');history.replaceState(null,'',u)}
+  try{localStorage.removeItem('ne_token')}catch(e){}
+  TOKEN=ls('ne_transport_token');
 }
 let D=ls('ne_transport')||{rows:[],can:{}}, F='all', loaded=false, tt;
-function logout(m){TOKEN=null;D={rows:[],can:{}};loaded=false;try{localStorage.removeItem('ne_token');localStorage.removeItem('ne_transport')}catch(e){} close_();$('#app').classList.add('hide');$('#login').classList.remove('hide');$('#lm').textContent=m||''}
+function logout(m){TOKEN=null;D={rows:[],can:{}};loaded=false;try{localStorage.removeItem('ne_transport_token');localStorage.removeItem('ne_transport')}catch(e){} close_();$('#app').classList.add('hide');$('#login').classList.remove('hide');$('#lm').textContent=m||''}
 const MISS={Location:'location',MapsLink:'Maps link',Coverage:'coverage',Delivery:'door/godown',RatePerKg:'rate',MinCharge:'min. charge',GSTIN:'GSTIN/ID',Priority:'main/backup'};
 const missing=r=>Object.keys(MISS).filter(k=>!r[k]).map(k=>MISS[k]);
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.remove('hide');clearTimeout(tt);tt=setTimeout(()=>e.classList.add('hide'),2800)}
@@ -130,12 +148,10 @@ $('#chips').onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;F=b.da
 $('#q').oninput=render;$('#bAdd').onclick=()=>form(null);$('#bRef').onclick=()=>load(true);$('#bOut').onclick=()=>{if(confirm('Logout karvu che?'))logout()};$('#back').onclick=close_;
 function start(){$('#login').classList.add('hide');$('#app').classList.remove('hide');if(D.rows.length)render();load()}
 $('#login').onsubmit=async e=>{e.preventDefault();const b=$('#lB'),m=$('#lm');m.textContent='';b.disabled=true;
-  try{const r=await fetch(LOGIN_API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'login',mobile:$('#lM').value.replace(/\D/g,''),pin:$('#lP').value.trim()})}),j=await r.json();
-    if(!j.ok)m.textContent=j.error||'Login na thayu';
-    else if(j.data.user&&j.data.user.mustChange)m.textContent='Pehla NE App ma login kari ne navo PIN banavo';
-    else{TOKEN=j.data.token;ls('ne_token',TOKEN);$('#list').innerHTML='<div class="empty">Load thay che…</div>';start()}
-  }catch(x){m.textContent='Login server sudhi pohchi na shakayu. Internet check karo.'}
+  try{TOKEN=(await api('login',{username:$('#lM').value,pin:$('#lP').value})).token;ls('ne_transport_token',TOKEN);$('#list').innerHTML='<div class="empty">Load thay che…</div>';start()}
+  catch(x){m.textContent=x.message}
   $('#lP').value='';b.disabled=false};
+document.querySelectorAll('.th').forEach(b=>b.onclick=()=>setTheme(document.documentElement.dataset.theme==='light'?'dark':'light',true));setTheme(document.documentElement.dataset.theme);
 if(TOKEN)start();else logout();
 </script>
 </body>
