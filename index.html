@@ -186,7 +186,7 @@ function render(){
     :chip('all','Badha')+chip('main','Main')+chip('miss','Vigat baki');
   if(loaded&&D.can.admin)$('#chips').insertAdjacentHTML('beforeend','<button class="chip" data-tr>Delete thayela</button>');
   DUP=P?new Set():dups(V);if(DUP.size)$('#chips').insertAdjacentHTML('beforeend',chip('dup','⚠ Duplicate '+DUP.size));else if(F==='dup'){F='all';return render()}
-  $('#bAdd').textContent=P?'＋ Navo parcel':c?'＋ Navo customer':'＋ Navo transport';
+  $('#bAdd').textContent=P?'＋ Navu Parcel':c?'＋ Navo customer':'＋ Navo transport';
   $('#bAdd').classList.toggle('hide',!(loaded&&(P?D.can.parcel&&D.parcels:D.can.edit&&(!c||D.cust))));
   P?renderP():c?renderC():renderT();
 }
@@ -339,7 +339,7 @@ function askNo(row,id){   // e j invoice athva LR biji entry ma hoy to puchhe
 function formP(p){
   const n=!p;p=p||{Date:today()};
   const lab=p.Customer?cLab(p):'',gone=p.TransportID&&!tById(p.TransportID);
-  open_(n?'Navo parcel':'Parcel edit','<form id="fm">'+
+  open_(n?'Navu Parcel':'Parcel edit','<form id="fm">'+
     '<div><label for="fParty">Party *</label><input class="in" id="fParty" value="'+esc(lab)+'" list="pts" maxlength="160" autocomplete="off" placeholder="Naam lakho, list mathi pasand karo" required></div><datalist id="pts">'+[...custs()].sort((a,b)=>a.Customer.localeCompare(b.Customer)).map(c=>'<option value="'+esc(cLab(c))+'">').join('')+'</datalist>'+
     '<div><label for="fTransportID">Transport *</label><select class="in" id="fTransportID" required>'+tOpts(p.TransportID,'Pasand karo')+(gone?'<option value="'+esc(p.TransportID)+'" selected>'+esc(p.Transport)+' (delete thayelu)</option>':'')+'</select></div>'+
     inp(p,'Goods','Kayo saman','maxlength="200" placeholder="Solar panel, inverter, ACDB"')+
