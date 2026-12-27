@@ -66,6 +66,12 @@ label{display:block;font-size:14px;font-weight:500;margin:12px 0 6px}
 header .logo{flex:none;width:38px;height:36px;margin-left:6px}
 @media(max-width:350px){header{gap:4px}header .ib{width:40px}}
 #login{position:relative}#login .ib{position:absolute;top:16px;right:16px}
+#tabs{display:flex;gap:4px;max-width:760px;margin:0 auto;padding:4px 12px 0;border-bottom:1px solid var(--line)}
+#tabs button{flex:1;background:none;border:0;border-bottom:2px solid transparent;padding:12px;font-weight:500;color:var(--muted)}#tabs button[aria-pressed=true]{color:var(--text);font-weight:600;border-color:#f78166}
+.tr{border-top:1px solid var(--line);margin-top:12px;padding-top:12px}.tr b{font-size:15px}.tr .act{margin-top:8px}
+.one{margin-top:12px}.ln{color:var(--blue);text-decoration:none}.act .ed{padding:9px 12px}
+.tb{overflow:auto;border:1px solid var(--line);border-radius:6px}.tb table{border-collapse:collapse;font-size:13px}.tb th,.tb td{padding:6px;text-align:left;white-space:nowrap;max-width:200px;overflow:hidden;text-overflow:ellipsis;border-bottom:1px solid var(--line)}.tb .in{padding:7px;min-width:135px;font-size:14px}
+.ck{display:flex;align-items:center;gap:8px}.ck input{width:20px;height:20px}
 </style>
 </head>
 <body>
@@ -75,9 +81,10 @@ header .logo{flex:none;width:38px;height:36px;margin-left:6px}
 <button class="btn" id="lB">Login</button><div class="msg" id="lm" role="alert"></div></form>
 <div id="app" class="hide">
 <header><div class="logo" role="img" aria-label="Navi Energy"></div><div><b>Transport</b><small id="cnt">&nbsp;</small></div><button type="button" class="ib th"></button><button class="ib" id="bRef" aria-label="Refresh">⟳</button><button class="ib" id="bOut" aria-label="Logout">⏻</button></header>
+<nav id="tabs" aria-label="Vibhag"><button data-v="c">Customer</button><button data-v="t">Transport</button></nav>
 <main>
   <input class="in" id="q" type="search" placeholder="City, state, naam ke number shodho" aria-label="Shodho" autocomplete="off">
-  <div class="chips" id="chips"><button class="chip on" data-f="all">Badha</button><button class="chip" data-f="main">Main</button><button class="chip" data-f="miss">Vigat baki</button></div>
+  <div class="chips" id="chips"></div>
   <div id="list"><div class="empty">Load thay che…</div></div>
 </main>
 <button class="fab hide" id="bAdd">＋ Navo transport</button>
@@ -97,7 +104,7 @@ let TOKEN=null;
   try{localStorage.removeItem('ne_token')}catch(e){}
   TOKEN=ls('ne_transport_token');
 }
-let D=ls('ne_transport')||{rows:[],can:{}}, F='all', loaded=false, tt;
+let D=ls('ne_transport')||{rows:[],can:{}}, V=ls('ne_transport_tab')==='c'?'c':'t', F='all', CT='', LIM=60, loaded=false, tt;
 function logout(m){TOKEN=null;D={rows:[],can:{}};loaded=false;try{localStorage.removeItem('ne_transport_token');localStorage.removeItem('ne_transport')}catch(e){} close_();$('#app').classList.add('hide');$('#login').classList.remove('hide');$('#lm').textContent=m||''}
 const MISS={Location:'location',MapsLink:'Maps link',Coverage:'coverage',Delivery:'door/godown',RatePerKg:'rate',MinCharge:'min. charge',GSTIN:'GSTIN/ID',Priority:'main/backup'};
 const missing=r=>Object.keys(MISS).filter(k=>!r[k]).map(k=>MISS[k]);
@@ -115,43 +122,152 @@ async function load(say){
   catch(e){ if(e.code==='AUTH'){} else if(D.rows.length){render();toast(e.message+' (juno data dekhay che)')} else $('#list').innerHTML='<div class="empty">'+esc(e.message)+'</div>' }
   $('#bRef').disabled=false;
 }
+const words=()=>$('#q').value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+const hit=(w,a)=>{const t=a.join(' ').toLowerCase();return w.every(x=>t.includes(x))};
+const tById=id=>D.rows.find(r=>r.ID===id);
+const custs=()=>D.cust||[];
+const tel=(p,l)=>'<a href="tel:'+esc(p)+'">📞 '+esc(l||p)+'</a>';
+const wa=p=>/^[6-9]\d{9}$/.test(p||'')?'<a target="_blank" rel="noopener" href="https://wa.me/91'+esc(p)+'">WhatsApp</a>':'';
+const map=r=>/^https:\/\//i.test(r.MapsLink)?'<a target="_blank" rel="noopener" href="'+esc(r.MapsLink)+'">Map</a>':'';
+const tName=r=>r.Transport+(D.rows.some(z=>z!==r&&z.Transport===r.Transport)&&r.Location?' ('+r.Location+')':'');
+const tOpts=(sel,first)=>'<option value="">'+first+'</option>'+[...D.rows].sort((a,b)=>a.Transport.localeCompare(b.Transport)).map(r=>'<option value="'+esc(r.ID)+'"'+(r.ID===sel?' selected':'')+'>'+esc(tName(r))+'</option>').join('');
 function render(){
-  const q=$('#q').value.trim().toLowerCase();
-  const rows=D.rows.filter(r=>(F==='all'||(F==='main'?r.Priority==='Main':missing(r).length))&&(!q||[r.Transport,r.Location,r.Coverage,r.Contact1,r.Contact2,r.Contact3,r.Note].join(' ').toLowerCase().includes(q)))
+  document.querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===V));
+  const c=V==='c',chip=(f,l)=>'<button class="chip'+(F===f?' on':'')+'" data-f="'+f+'">'+l+'</button>';
+  $('#q').placeholder=c?'Customer, city ke transport shodho':'City, state, naam ke number shodho';
+  $('#chips').innerHTML=c?(CT&&tById(CT)?'<button class="chip on" data-x>'+esc(tById(CT).Transport)+' ✕</button>':'')+chip('all','Badha')+chip('miss','Transport baki')+(loaded&&D.can.del&&D.cust?'<button class="chip" data-i>Excel mathi umero</button>':'')
+    :chip('all','Badha')+chip('main','Main')+chip('miss','Vigat baki');
+  $('#bAdd').textContent=c?'＋ Navo customer':'＋ Navo transport';
+  $('#bAdd').classList.toggle('hide',!(loaded&&D.can.edit&&(!c||D.cust)));
+  c?renderC():renderT();
+}
+function renderT(){
+  const q=words(),n={};custs().forEach(c=>new Set([c.Transport1,c.Transport2]).forEach(t=>{if(t)n[t]=(n[t]||0)+1}));
+  const rows=D.rows.filter(r=>(F==='all'||(F==='main'?r.Priority==='Main':missing(r).length))&&hit(q,[r.Transport,r.Location,r.Coverage,r.Contact1,r.Contact2,r.Contact3,r.Note]))
     .sort((a,b)=>(b.Priority==='Main')-(a.Priority==='Main')||a.Transport.localeCompare(b.Transport));
   $('#cnt').textContent=rows.length+' / '+D.rows.length+' transporter';
-  $('#bAdd').classList.toggle('hide',!(loaded&&D.can.edit));
   $('#list').innerHTML=rows.map(r=>{
     const ph=[r.Contact1,r.Contact2,r.Contact3].filter(Boolean),m=missing(r),mob=ph.find(p=>/^[6-9]\d{9}$/.test(p));
     const l=[r.Delivery&&'Delivery: '+r.Delivery,r.RatePerKg&&'₹'+r.RatePerKg+'/kg',r.MinCharge&&'Min ₹'+r.MinCharge].filter(Boolean).join(' · ');
     return '<div class="card"><div class="top"><b>'+esc(r.Transport)+'</b>'+(r.Priority?'<span class="tag">'+esc(r.Priority)+'</span>':'')+(loaded&&D.can.edit?'<button class="ed" data-e="'+esc(r.ID)+'">Edit</button>':'')+'</div>'+
     (r.Location?'<div class="meta">📍 '+esc(r.Location)+'</div>':'')+(r.Coverage?'<div class="meta"><strong>'+esc(r.Coverage)+'</strong></div>':'')+(l?'<div class="meta">'+esc(l)+'</div>':'')+(r.GSTIN?'<div class="meta">GSTIN/ID: '+esc(r.GSTIN)+'</div>':'')+(r.Note?'<div class="meta">'+esc(r.Note)+'</div>':'')+
     (m.length?'<div class="miss">Baki: '+esc(m.join(', '))+'</div>':'')+
-    '<div class="act">'+ph.map(p=>'<a href="tel:'+esc(p)+'">📞 '+esc(p)+'</a>').join('')+(mob?'<a target="_blank" rel="noopener" href="https://wa.me/91'+esc(mob)+'">WhatsApp</a>':'')+(/^https:\/\//i.test(r.MapsLink)?'<a target="_blank" rel="noopener" href="'+esc(r.MapsLink)+'">Map</a>':'')+'</div></div>'}).join('')
-    ||'<div class="empty">'+(q?'"'+esc(q)+'" mate koi transporter nathi.':'Ahi koi entry nathi.')+'</div>';
+    '<div class="act">'+(n[r.ID]?'<button class="ed" data-c="'+esc(r.ID)+'">'+n[r.ID]+' customer</button>':'')+ph.map(p=>tel(p)).join('')+wa(mob)+map(r)+'</div></div>'}).join('')
+    ||'<div class="empty">'+(q.length?'"'+esc($('#q').value.trim())+'" mate koi transporter nathi.':'Ahi koi entry nathi.')+'</div>';
 }
+function shownC(){
+  const w=words(),nm=id=>{const t=tById(id);return t?t.Transport:''};
+  return custs().filter(c=>(!CT||c.Transport1===CT||c.Transport2===CT)&&(F!=='miss'||!tById(c.Transport1))&&hit(w,[c.Customer,c.City,c.Mobile,nm(c.Transport1),nm(c.Transport2),c.Note]))
+    .sort((a,b)=>a.Customer.localeCompare(b.Customer)||a.City.localeCompare(b.City));
+}
+function renderC(){
+  const all=custs(),rows=shownC(),ed=loaded&&D.can.edit;
+  $('#cnt').textContent=rows.length+' / '+all.length+' customer';
+  if(loaded&&!D.cust){$('#list').innerHTML='<div class="empty">Customer mate script nu navu version Deploy karvanu baki che.</div>';return}
+  if(!all.length){$('#list').innerHTML='<div class="empty">Haju koi customer nathi.'+(ed&&D.can.del?'<br>Excel mathi badha ek sathe lavi shakay.<br><button class="btn" data-i>Excel mathi umero</button>':'')+'</div>';return}
+  const line=(id,l)=>{const t=tById(id);if(!t)return '';const p=[t.Contact1,t.Contact2,t.Contact3].filter(Boolean);
+    return '<div class="tr"><div class="top"><b>🚚 '+esc(tName(t))+'</b><span class="tag">'+l+'</span></div><div class="act">'+(p[0]?tel(p[0]):'')+wa(p.find(x=>/^[6-9]\d{9}$/.test(x)))+map(t)+'</div></div>'};
+  const bulk=loaded&&D.can.del&&F==='miss'&&words().length&&rows.length>1;
+  $('#list').innerHTML=(bulk?'<div class="card"><label for="bk" style="margin-top:0">Aa '+rows.length+' customer ne ek j transport aapo</label><select class="in" id="bk">'+tOpts('','Transport pasand karo')+'</select></div>':'')+
+    rows.slice(0,LIM).map(c=>'<div class="card"><div class="top"><b>'+esc(c.Customer)+'</b>'+(ed?'<button class="ed" data-ce="'+esc(c.ID)+'">Edit</button>':'')+'</div>'+
+      (c.City?'<div class="meta">📍 '+esc(c.City)+'</div>':'')+(c.Mobile?'<div class="meta">Mobile: <a class="ln" href="tel:'+esc(c.Mobile)+'">'+esc(c.Mobile)+'</a></div>':'')+(c.Note?'<div class="meta">'+esc(c.Note)+'</div>':'')+
+      (tById(c.Transport1)?line(c.Transport1,'Main'):ed?'<select class="in one" data-one="'+esc(c.ID)+'" aria-label="'+esc(c.Customer)+' nu transport">'+tOpts('','⚠ Transport pasand karo')+'</select>':'<div class="miss">Transport nakki nathi</div>')+line(c.Transport2,'Backup')+'</div>').join('')+
+    (rows.length>LIM?'<button class="btn red" id="more" style="color:var(--text)">Vadhu batavo ('+(rows.length-LIM)+' baki)</button>':'')||'<div class="empty">'+($('#q').value.trim()?'"'+esc($('#q').value.trim())+'" mate koi customer nathi.':'Ahi koi customer nathi.')+'</div>';
+}
+function setView(v,t){V=v;CT=t||'';F='all';LIM=60;$('#q').value='';ls('ne_transport_tab',v);render();scrollTo(0,0)}
 function close_(){$('#sheet').classList.add('hide');$('#back').classList.add('hide')}
+function open_(title,html){$('#sheet').innerHTML='<div class="hd"><h2>'+title+'</h2><button id="x" aria-label="Bandh karo">✕</button></div>'+html;
+  $('#sheet').classList.remove('hide');$('#back').classList.remove('hide');$('#sheet').scrollTop=0;$('#x').onclick=close_}
+async function run(b,fn){const all=$('#sheet').querySelectorAll('.btn'),t=b.textContent;all.forEach(z=>z.disabled=true);b.textContent='Save thay che…';$('#m').textContent='';
+  try{await fn();ls('ne_transport',D);close_();render()}catch(e){$('#m').textContent=e.message;if(e.code==='STALE')load()} b.textContent=t;all.forEach(z=>z.disabled=false)}
+const inp=(r,k,l,x='')=>'<div><label for="f'+k+'">'+l+'</label><input class="in" id="f'+k+'" value="'+esc(r[k])+'" '+x+'></div>';
+const vals=r=>{const row={ID:r.ID||'',UpdatedAt:r.UpdatedAt||''};$('#fm').querySelectorAll('.in').forEach(i=>row[i.id.slice(1)]=i.value);return row};
+const tail=n=>'<div class="msg" id="m" role="alert"></div><button class="btn" id="sv">Save</button>'+(!n&&D.can.del?'<button type="button" class="btn red" id="dl">Delete</button>':'')+'</form>';
 function form(r){
   const n=!r;r=r||{};
-  const f=(k,l,x='')=>'<div><label for="f'+k+'">'+l+'</label><input class="in" id="f'+k+'" value="'+esc(r[k])+'" '+x+'></div>';
+  const f=(k,l,x)=>inp(r,k,l,x);
   const s=(k,l,o)=>'<div><label for="f'+k+'">'+l+'</label><select class="in" id="f'+k+'"><option value="">Nakki nathi</option>'+o.map(v=>'<option'+(v===r[k]?' selected':'')+'>'+v+'</option>').join('')+'</select></div>';
-  $('#sheet').innerHTML='<div class="hd"><h2>'+(n?'Navo transport':'Edit')+'</h2><button id="x" aria-label="Bandh karo">✕</button></div><form id="fm">'+
+  open_(n?'Navo transport':'Edit','<form id="fm">'+
     f('Transport','Transport nu naam *','maxlength="80" required')+f('Location','Location (booking office)','maxlength="120"')+
     f('Contact1','Contact 1 *','type="tel" required')+'<div class="two">'+f('Contact2','Contact 2','type="tel"')+f('Contact3','Contact 3','type="tel"')+'</div>'+
     f('MapsLink','Google Maps link','type="url" placeholder="https://"')+f('Coverage','Kya state / city ma delivery','maxlength="400" placeholder="Rajasthan: Jaipur, Jodhpur"')+
     '<div class="two">'+s('Delivery','Door / Godown',['Door','Godown','Both'])+s('Priority','Main / Backup',['Main','Backup'])+f('RatePerKg','Rate per kg (₹)','inputmode="decimal"')+f('MinCharge','Min. charge (₹)','inputmode="decimal"')+'</div>'+
-    f('GSTIN','GSTIN / Transporter ID','maxlength="15"')+f('Note','Note','maxlength="300"')+
-    '<div class="msg" id="m" role="alert"></div><button class="btn" id="sv">Save</button>'+(!n&&D.can.del?'<button type="button" class="btn red" id="dl">Delete</button>':'')+'</form>';
-  $('#sheet').classList.remove('hide');$('#back').classList.remove('hide');$('#sheet').scrollTop=0;$('#x').onclick=close_;
-  const run=async(b,fn)=>{const all=$('#sheet').querySelectorAll('.btn'),t=b.textContent;all.forEach(z=>z.disabled=true);b.textContent='Save thay che…';$('#m').textContent='';
-    try{await fn();ls('ne_transport',D);close_();render()}catch(e){$('#m').textContent=e.message;if(e.code==='STALE')load()} b.textContent=t;all.forEach(z=>z.disabled=false)};
-  $('#fm').onsubmit=e=>{e.preventDefault();const row={ID:r.ID||'',UpdatedAt:r.UpdatedAt||''};$('#fm').querySelectorAll('.in').forEach(i=>row[i.id.slice(1)]=i.value);
+    f('GSTIN','GSTIN / Transporter ID','maxlength="15"')+f('Note','Note','maxlength="300"')+tail(n));
+  $('#fm').onsubmit=e=>{e.preventDefault();const row=vals(r);
     run($('#sv'),async()=>{const o=await api('save',{row});D.rows=D.rows.filter(z=>z.ID!==o.ID).concat(o);toast('Sheet ma save thayu ✓')})};
-  if($('#dl'))$('#dl').onclick=()=>{if(confirm(r.Transport+' delete karvu che?'))run($('#dl'),async()=>{await api('delete',{id:r.ID,updatedAt:r.UpdatedAt});D.rows=D.rows.filter(z=>z.ID!==r.ID);toast('Delete thayu ✓')})};
+  const used=custs().filter(c=>c.Transport1===r.ID||c.Transport2===r.ID).length;
+  if($('#dl'))$('#dl').onclick=()=>{if(confirm(r.Transport+' delete karvu che?'+(used?' '+used+' customer ma aa transport che, emnu transport khali thai jashe.':'')))run($('#dl'),async()=>{await api('delete',{id:r.ID,updatedAt:r.UpdatedAt});D.rows=D.rows.filter(z=>z.ID!==r.ID);toast('Delete thayu ✓')})};
 }
-$('#list').onclick=e=>{const b=e.target.closest('[data-e]');if(b)form(D.rows.find(r=>r.ID===b.dataset.e))};
-$('#chips').onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;F=b.dataset.f;document.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c===b));render()};
-$('#q').oninput=render;$('#bAdd').onclick=()=>form(null);$('#bRef').onclick=()=>load(true);$('#bOut').onclick=()=>{if(confirm('Logout karvu che?'))logout()};$('#back').onclick=close_;
+function formC(c){
+  const n=!c;c=c||{};
+  const s=(k,l,f)=>'<div><label for="f'+k+'">'+l+'</label><select class="in" id="f'+k+'">'+tOpts(c[k],f)+'</select></div>';
+  open_(n?'Navo customer':'Customer edit','<form id="fm">'+inp(c,'Customer','Customer nu naam *','maxlength="100" required')+
+    '<div class="two">'+inp(c,'City','City','maxlength="60"')+inp(c,'Mobile','Mobile','type="tel"')+'</div>'+
+    s('Transport1','Main transport','Nakki nathi')+s('Transport2','Backup transport','Nathi')+inp(c,'Note','Note','maxlength="300"')+tail(n));
+  $('#fm').onsubmit=e=>{e.preventDefault();const row=vals(c);
+    run($('#sv'),async()=>{const o=await api('csave',{row});D.cust=custs().filter(z=>z.ID!==o.ID).concat(o);toast('Sheet ma save thayu ✓')})};
+  if($('#dl'))$('#dl').onclick=()=>{if(confirm(c.Customer+' delete karvu che?'))run($('#dl'),async()=>{await api('cdelete',{id:c.ID,updatedAt:c.UpdatedAt});D.cust=custs().filter(z=>z.ID!==c.ID);toast('Delete thayu ✓')})};
+}
+// Excel / Google Sheet mathi copy karelu lakhan table ma badle
+function grid(t){
+  const o=[[]];let c='',q=false;const sep=t.includes('\t')?'\t':/^[^\n]*,/.test(t)?',':'\t';
+  for(let i=0;i<t.length;i++){const h=t[i];
+    if(q){if(h==='"'){if(t[i+1]==='"'){c+='"';i++}else q=false}else c+=h}
+    else if(h==='"'&&c==='')q=true;
+    else if(h===sep){o[o.length-1].push(c.trim());c=''}
+    else if(h==='\n'){o[o.length-1].push(c.trim());c='';o.push([])}
+    else if(h!=='\r')c+=h}
+  o[o.length-1].push(c.trim());return o.filter(r=>r.some(Boolean));
+}
+const nrm=s=>String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+const COLS={'':'Na levu',Customer:'Customer naam',City:'City',Mobile:'Mobile',Transport1:'Main transport',Transport2:'Backup transport',Note:'Note'};
+const HD=[['',/^(sr|s|serial|no)\b|code|gst|\bid\b|date|pin/i],['Transport2',/backup|second|(transport|courier).*2/i],['Transport1',/transport|courier|cargo|parcel/i],['Mobile',/mob|phone|contact|whats|number/i],['City',/city|place|station|gaam|town|destination|location|address/i],['Note',/note|remark/i],['Customer',/customer|party|name|naam|client|dealer|firm/i]];
+function exact(v){const k=nrm(v),m=k?D.rows.filter(r=>nrm(r.Transport)===k||nrm(r.Transport+r.Location)===k||nrm(tName(r))===k):[];return m.length===1?m[0].ID:''}
+function near(v){const k=nrm(v);if(k.length<3)return '';const m=D.rows.filter(r=>{const t=nrm(r.Transport);return t.includes(k)||(t.length>2&&k.includes(t))});return m.length===1?m[0].ID:''}
+function guess(g){
+  const n=Math.max(...g.map(r=>r.length)),cols=Array(n).fill(''),used={},head=g.length>1&&!g[0].some(x=>/\d{6}/.test(x))&&g[0].filter(x=>HD.some(([k,re])=>k&&re.test(x))).length>0&&!g[0].some(exact);
+  const set=(i,k)=>{if(!k||used[k])return;cols[i]=k;used[k]=1};
+  if(head)g[0].forEach((x,i)=>{const m=HD.find(([,re])=>re.test(x));if(m)set(i,m[0])});
+  else{const b=g.slice(0,60),share=(i,fn)=>b.filter(r=>r[i]&&fn(r[i])).length/(b.filter(r=>r[i]).length||1);
+    for(let i=0;i<n;i++){if(share(i,x=>/^(\+?91|0)?[6-9]\d{9}$/.test(x.replace(/[\s-]/g,''))) >.5)set(i,'Mobile');else if(share(i,x=>!!exact(x))>.4)set(i,used.Transport1?'Transport2':'Transport1')}
+    for(let i=0;i<n;i++)if(!cols[i]&&share(i,x=>/[^\d\s.\-\/]/.test(x))>.5)set(i,used.Customer?used.City?'Note':'City':'Customer')}
+  return {head,cols};
+}
+function importC(){
+  let g=[],G={head:false,cols:[]},pick={};
+  open_('Excel mathi umero','<p class="meta">1. Excel ke Google Sheet ma customer na column select karine <strong>Copy</strong> karo.<br>2. Niche khana ma <strong>Paste</strong> karo.</p><textarea class="in" id="pt" rows="5" placeholder="Ahi paste karo" aria-label="Excel nu lakhan"></textarea><div id="pv"></div><div class="msg" id="m" role="alert"></div><button class="btn hide" id="sv"></button>');
+  const build=()=>{const at=k=>G.cols.indexOf(k),bad={},seen={},out=[];
+    (G.head?g.slice(1):g).forEach(r=>{const x={};Object.keys(COLS).forEach(k=>{if(k&&at(k)>=0)x[k]=r[at(k)]||''});if(!x.Customer)return;
+      ['Transport1','Transport2'].forEach(k=>{const v=x[k];if(!v)return;const id=exact(v);x[k]=id;if(!id){const key=nrm(v)||v;bad[key]=bad[key]||{v,n:0};bad[key].n++;if(!(key in pick))pick[key]=near(v);x[k]=pick[key]}});
+      const key=nrm(x.Customer)+'|'+nrm(x.City);if(!seen[key])seen[key]=0;seen[key]++;out.push(x)});
+    return {out,bad,dup:out.length-Object.keys(seen).length}};
+  const draw=()=>{
+    if(!g.length){$('#pv').innerHTML='';$('#sv').classList.add('hide');return}
+    const {out,bad,dup}=build(),b=Object.entries(bad),n=G.cols.length,s=(G.head?g.slice(1):g).slice(0,3);
+    $('#pv').innerHTML='<label>Column barabar che? Khota hoy to badlo.</label><div class="tb"><table><tr>'+G.cols.map((c,i)=>'<th><select class="in" data-col="'+i+'" aria-label="Column '+(i+1)+'">'+Object.entries(COLS).map(([k,l])=>'<option value="'+k+'"'+(k===c?' selected':'')+'>'+l+'</option>').join('')+'</select></th>').join('')+'</tr>'+s.map(r=>'<tr>'+Array.from({length:n},(_,i)=>'<td>'+esc(r[i]||'')+'</td>').join('')+'</tr>').join('')+'</table></div>'+
+      '<label class="ck"><input type="checkbox" id="hd"'+(G.head?' checked':'')+'> Pehli line heading che</label>'+
+      (b.length?'<div class="miss">'+b.length+' transport naam list ma barabar nathi malta. Sachu transport pasand karo, khali rakhsho to pachhi bharashe.</div>'+b.slice(0,60).map(([k,x],i)=>'<label for="p'+i+'">'+esc(x.v)+' ('+x.n+' customer)</label><select class="in" id="p'+i+'" data-pick="'+esc(k)+'">'+tOpts(pick[k],'Khali rakho')+'</select>').join(''):'')+
+      (dup?'<p class="meta">'+dup+' customer nu naam ane city be var che, e ek j ganashe.</p>':'');
+    $('#sv').textContent=out.length+' customer umero';$('#sv').classList.toggle('hide',!out.length);
+    $('#m').textContent=out.length?'':'Customer naam no column pasand karo';
+  };
+  $('#pt').oninput=()=>{g=grid($('#pt').value);pick={};if(g.length)G=guess(g);draw()};
+  $('#pv').onchange=e=>{const t=e.target;if(t.dataset.col!==undefined){const i=+t.dataset.col;G.cols=G.cols.map((c,j)=>j===i?t.value:c===t.value?'':c)}else if(t.id==='hd')G.head=t.checked;else if(t.dataset.pick!==undefined)pick[t.dataset.pick]=t.value;draw()};
+  $('#sv').onclick=()=>run($('#sv'),async()=>{const o=await api('cimport',{rows:build().out});D.cust=o.cust;setView('c');toast(o.added+' nava, '+o.updated+' sudharya'+(o.badMobile?', '+o.badMobile+' mobile khota hata etle khali':'')+' ✓')});
+}
+async function assign(ids,t,el){el.disabled=true;
+  try{const o=await api('cimport',{rows:ids.map(ID=>({ID,Transport1:t}))});D.cust=o.cust;ls('ne_transport',D);toast('Sheet ma save thayu ✓')}catch(e){toast(e.message)}
+  render()}
+async function one(id,t,el){const c=custs().find(z=>z.ID===id);if(!c||!t)return;el.disabled=true;
+  try{const o=await api('csave',{row:{...c,Transport1:t,Transport2:tById(c.Transport2)&&c.Transport2!==t?c.Transport2:''}});D.cust=custs().map(z=>z.ID===o.ID?o:z);ls('ne_transport',D);toast(c.Customer+': '+tById(t).Transport+' ✓')}catch(e){toast(e.message);if(e.code==='STALE')load()}
+  render()}
+$('#list').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.e)form(D.rows.find(r=>r.ID===d.e));else if(d.ce)formC(custs().find(c=>c.ID===d.ce));else if(d.c)setView('c',d.c);else if('i' in d)importC();else if(b.id==='more'){LIM+=200;render()}};
+$('#list').onchange=e=>{const t=e.target;if(t.dataset.one)one(t.dataset.one,t.value,t);
+  else if(t.id==='bk'&&t.value){const r=shownC();if(confirm(r.length+' customer ne '+tById(t.value).Transport+' aapvu che?'))assign(r.map(c=>c.ID),t.value,t);else t.value=''}};
+$('#chips').onclick=e=>{const b=e.target.closest('button');if(!b)return;if('i' in b.dataset)return importC();if('x' in b.dataset)CT='';else F=b.dataset.f;LIM=60;render()};
+$('#tabs').onclick=e=>{const b=e.target.closest('[data-v]');if(b)setView(b.dataset.v)};
+$('#q').oninput=()=>{LIM=60;render()};$('#bAdd').onclick=()=>V==='c'?formC(null):form(null);$('#bRef').onclick=()=>load(true);$('#bOut').onclick=()=>{if(confirm('Logout karvu che?'))logout()};$('#back').onclick=close_;
 function start(){$('#login').classList.add('hide');$('#app').classList.remove('hide');if(D.rows.length)render();load()}
 $('#login').onsubmit=async e=>{e.preventDefault();const b=$('#lB'),m=$('#lm');m.textContent='';b.disabled=true;
   try{TOKEN=(await api('login',{username:$('#lM').value,pin:$('#lP').value})).token;ls('ne_transport_token',TOKEN);$('#list').innerHTML='<div class="empty">Load thay che…</div>';start()}
