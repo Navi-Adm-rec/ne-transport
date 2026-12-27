@@ -69,7 +69,7 @@ header .logo{flex:none;width:38px;height:36px;margin-left:6px}
 #tabs{display:flex;gap:4px;max-width:760px;margin:0 auto;padding:4px 12px 0;border-bottom:1px solid var(--line)}
 #tabs button{flex:1;background:none;border:0;border-bottom:2px solid transparent;padding:12px;font-weight:500;color:var(--muted)}#tabs button[aria-pressed=true]{color:var(--text);font-weight:600;border-color:#f78166}
 .tr{border-top:1px solid var(--line);margin-top:12px;padding-top:12px}.tr b{font-size:15px}.tr .act{margin-top:8px}
-.mp{color:var(--blue)}.ap{display:flex;align-items:center;gap:12px;padding:10px 12px;margin-top:8px;border:1px solid var(--line);border-radius:6px;background:var(--ctl);color:var(--text);text-decoration:none;font-size:22px}.ap b{display:block;font-size:15px;font-weight:600}.ap small{display:block;font-size:13px;color:var(--muted)}
+.mp{color:var(--blue)}.ap{display:flex;align-items:center;gap:12px;padding:10px 12px;margin-top:8px;border:1px solid var(--line);border-radius:6px;background:var(--ctl);color:var(--text);text-decoration:none;font-size:22px}.ap>span:first-child{flex:none;width:56px;text-align:center}.ap img{display:block;width:56px;height:56px;border-radius:10px}.ap b{display:block;font-size:15px;font-weight:600}.ap small{display:block;font-size:13px;color:var(--muted)}
 .one{margin-top:12px}.ln{color:var(--blue);text-decoration:none}.act .ed{padding:9px 12px}
 .tb{overflow:auto;border:1px solid var(--line);border-radius:6px}.tb table{border-collapse:collapse;font-size:13px}.tb th,.tb td{padding:6px;text-align:left;white-space:nowrap;max-width:200px;overflow:hidden;text-overflow:ellipsis;border-bottom:1px solid var(--line)}.tb .in{padding:7px;min-width:135px;font-size:14px}
 .ck{display:flex;align-items:center;gap:8px}.ck input{width:20px;height:20px}
@@ -132,16 +132,24 @@ const place=c=>[c.City,c.State].filter(Boolean).join(', ');
 const tel=(p,l)=>'<a href="tel:'+esc(p)+'">📞 '+esc(l||p)+'</a>';
 const wa=p=>/^[6-9]\d{9}$/.test(p||'')?'<a target="_blank" rel="noopener" href="https://wa.me/91'+esc(p)+'">WhatsApp</a>':'';
 const mapUrl=r=>/^https:\/\//i.test(r.MapsLink)?r.MapsLink:r.Location?'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(r.Transport+' '+r.Location):'';
-// Android ma menu (Google Maps / phone ni biji app). PC ane iPhone ma Google Maps sidhu khule.
+// Android ma menu (Google Maps / Porter). PC ane iPhone ma Google Maps sidhu khule.
 const GEO=/Android/i.test(navigator.userAgent);
 const map=r=>!mapUrl(r)?'':GEO?'<button class="ed mp" data-m="'+esc(r.ID)+'">Map ▾</button>':'<a target="_blank" rel="noopener" href="'+esc(mapUrl(r))+'">Map</a>';
-function menuM(r){
+// Porter sidhi khule. Na khule to Chrome #porter=ID par pachhu aave, ane tyar thi phone ni app list (geo:) vapraay.
+const PIC='data:image/png;base64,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';
+const PORTER='com.theporter.android.customerapp';
+const porterUrl=(id,q)=>ls('ne_porter_list')?'geo:0,0?q='+encodeURIComponent(q):'intent:0,0?q='+encodeURIComponent(q)+'#Intent;scheme=geo;package='+PORTER+';S.browser_fallback_url='+encodeURIComponent(location.origin+location.pathname+'#porter='+id)+';end';
+function porterBack(){const m=location.hash.match(/^#porter=(\w+)$/);if(!m)return;
+  history.replaceState(null,'',location.pathname+location.search);ls('ne_porter_list',1);const r=tById(m[1]);if(r&&TOKEN)menuM(r,true)}
+addEventListener('hashchange',porterBack);
+function menuM(r,back){
   const row=(x,ic,n,sub)=>'<a class="ap" '+x+'><span>'+ic+'</span><span><b>'+n+'</b><small>'+sub+'</small></span></a>';
   open_(esc(tName(r)),row('target="_blank" rel="noopener" href="'+esc(mapUrl(r))+'"','📍','Google Maps',/^https:/i.test(r.MapsLink)?'Sidhi jagya khulshe':'Lakhelu location shodhshe')+
-    row('id="geo" href="#"','📱','Phone ni biji app','Niche nu address shodhshe')+
-    '<label for="mt">Biji app mate address (jarur hoy to sudharo)</label><input class="in" id="mt" value="'+esc([r.Transport,r.Location].filter(Boolean).join(', '))+'">'+
-    (r.Location?'':'<div class="miss">Location lakhelu nathi, etle biji app fakt naam thi shodhshe.</div>'));
-  const g=$('#geo'),set=()=>{g.href='geo:0,0?q='+encodeURIComponent($('#mt').value)};set();$('#mt').oninput=set;
+    row('id="geo" href="#"','<img src="'+PIC+'" alt="">','Porter',ls('ne_porter_list')?'App ni list mathi Porter pasand karo':'Niche nu address Porter ma jashe')+
+    (back?'<div class="miss">Porter sidhi na khuli. Farithi Porter dabavo, have phone ni app list khulshe.</div>':'')+
+    '<label for="mt">Porter mate address (jarur hoy to sudharo)</label><input class="in" id="mt" value="'+esc([r.Transport,r.Location].filter(Boolean).join(', '))+'">'+
+    (r.Location?'':'<div class="miss">Location lakhelu nathi, etle Porter fakt naam thi shodhshe.</div>'));
+  const g=$('#geo'),set=()=>{g.href=porterUrl(r.ID,$('#mt').value)};set();$('#mt').oninput=set;
 }
 const tName=r=>r.Transport+(D.rows.some(z=>z!==r&&z.Transport===r.Transport)&&r.Location?' ('+r.Location+')':'');
 const tOpts=(sel,first)=>'<option value="">'+first+'</option>'+[...D.rows].sort((a,b)=>a.Transport.localeCompare(b.Transport)).map(r=>'<option value="'+esc(r.ID)+'"'+(r.ID===sel?' selected':'')+'>'+esc(tName(r))+'</option>').join('');
@@ -284,7 +292,7 @@ $('#list').onchange=e=>{const t=e.target;if(t.dataset.one)one(t.dataset.one,t.va
 $('#chips').onclick=e=>{const b=e.target.closest('button');if(!b)return;if('i' in b.dataset)return importC();if('x' in b.dataset)CT='';else F=b.dataset.f;LIM=60;render()};
 $('#tabs').onclick=e=>{const b=e.target.closest('[data-v]');if(b)setView(b.dataset.v)};
 $('#q').oninput=()=>{LIM=60;render()};$('#bAdd').onclick=()=>V==='c'?formC(null):form(null);$('#bRef').onclick=()=>load(true);$('#bOut').onclick=()=>{if(confirm('Logout karvu che?'))logout()};$('#back').onclick=close_;
-function start(){$('#login').classList.add('hide');$('#app').classList.remove('hide');if(D.rows.length)render();load()}
+function start(){$('#login').classList.add('hide');$('#app').classList.remove('hide');if(D.rows.length)render();load();porterBack()}
 $('#login').onsubmit=async e=>{e.preventDefault();const b=$('#lB'),m=$('#lm');m.textContent='';b.disabled=true;
   try{TOKEN=(await api('login',{username:$('#lM').value,pin:$('#lP').value})).token;ls('ne_transport_token',TOKEN);$('#list').innerHTML='<div class="empty">Load thay che…</div>';start()}
   catch(x){m.textContent=x.message}
