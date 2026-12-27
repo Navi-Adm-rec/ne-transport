@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="gu-Latn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1B7A3D">
+<title>Transport - Navi Energy</title>
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<style>
+:root{--g:#1B7A3D;--gl:#E7F4EB;--bg:#F5F8F5;--text:#17251C;--muted:#5C6B61;--line:#DCE5DE;--red:#B93232;--warn:#8A5A00;--wl:#FFF4D9}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text)}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
+.hide{display:none!important}
+header{position:sticky;top:0;z-index:5;background:var(--g);color:#fff;padding:calc(env(safe-area-inset-top) + 8px) 8px 8px;display:flex;align-items:center}
+header div{flex:1;min-width:0}header b{display:block;font-size:18px}header small{opacity:.85;font-size:13px}
+.ib{background:none;border:0;color:#fff;font-size:21px;width:46px;height:46px;border-radius:10px}
+main{max-width:760px;margin:0 auto;padding:12px 12px 100px}
+.in{width:100%;padding:12px 13px;border:1.5px solid var(--line);border-radius:11px;background:#fff;font-size:16px}
+.in:focus{outline:2px solid var(--g);outline-offset:-1px}
+.chips{display:flex;gap:8px;margin:10px 0 12px;overflow:auto}
+.chip{border:1.5px solid var(--line);background:#fff;border-radius:20px;padding:8px 13px;font-size:14px;font-weight:600;white-space:nowrap}
+.chip.on{background:var(--g);border-color:var(--g);color:#fff}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:13px;margin-bottom:10px}
+.top{display:flex;gap:8px;align-items:flex-start}.top b{flex:1;font-size:16px;overflow-wrap:anywhere}
+.ed{border:0;background:var(--gl);color:var(--g);font-weight:700;border-radius:9px;padding:8px 14px;font-size:14px}
+.tag{font-size:12px;font-weight:700;border-radius:20px;padding:3px 9px;background:var(--gl);color:var(--g)}
+.meta{font-size:14px;color:var(--muted);margin-top:4px;overflow-wrap:anywhere}.meta strong{color:var(--text)}
+.miss{font-size:13px;color:var(--warn);background:var(--wl);border-radius:8px;padding:6px 9px;margin-top:8px}
+.act{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.act a{text-decoration:none;color:var(--g);border:1.5px solid var(--g);border-radius:10px;padding:9px 12px;font-weight:600;font-size:14px}
+.fab{position:fixed;right:16px;bottom:calc(env(safe-area-inset-bottom) + 18px);background:var(--g);color:#fff;border:0;border-radius:28px;padding:15px 21px;font-weight:700;box-shadow:0 5px 16px rgba(0,0,0,.25);z-index:4}
+#back{position:fixed;inset:0;background:rgba(10,25,15,.5);z-index:20}
+#sheet{position:fixed;inset:auto 0 0;z-index:21;background:#fff;border-radius:20px 20px 0 0;max-height:92vh;overflow:auto;max-width:760px;margin:0 auto;padding:16px 16px calc(env(safe-area-inset-bottom) + 18px)}
+#sheet h2{margin:0;font-size:19px;flex:1}.hd{display:flex;align-items:center}.hd button{border:0;background:none;font-size:22px;width:44px;height:44px}
+label{display:block;font-size:13px;font-weight:600;color:var(--muted);margin:11px 0 5px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{width:100%;padding:14px;border:0;border-radius:12px;background:var(--g);color:#fff;font-weight:700;margin-top:16px}
+.btn.red{background:#FBEAEA;color:var(--red);margin-top:10px}.btn:disabled{opacity:.55}
+.msg{color:var(--red);font-size:14px;margin-top:10px;text-align:center}
+.empty{text-align:center;color:var(--muted);padding:44px 14px}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--text);color:#fff;border-radius:11px;padding:11px 17px;font-size:14px;z-index:50;max-width:90%}
+#login{max-width:380px;margin:12vh auto 0;padding:24px;background:#fff;border:1px solid var(--line);border-radius:18px}#login h1{margin:0;color:var(--g);font-size:23px}#login p{margin:4px 0 14px;color:var(--muted);font-size:14px}
+</style>
+</head>
+<body>
+<form id="login" class="hide"><h1>Navi Energy</h1><p>Transport login. NE App no j mobile ane PIN nakho.</p>
+<label for="lM">Mobile number</label><input class="in" id="lM" type="tel" inputmode="numeric" maxlength="10" autocomplete="username" required>
+<label for="lP">PIN</label><input class="in" id="lP" type="password" inputmode="numeric" maxlength="6" autocomplete="current-password" required>
+<button class="btn" id="lB">Login</button><div class="msg" id="lm" role="alert"></div></form>
+<div id="app" class="hide">
+<header><div style="padding-left:8px"><b>Transport</b><small id="cnt">&nbsp;</small></div><button class="ib" id="bRef" aria-label="Refresh">⟳</button><button class="ib" id="bOut" aria-label="Logout">⏻</button></header>
+<main>
+  <input class="in" id="q" type="search" placeholder="City, state, naam ke number shodho" aria-label="Shodho" autocomplete="off">
+  <div class="chips" id="chips"><button class="chip on" data-f="all">Badha</button><button class="chip" data-f="main">Main</button><button class="chip" data-f="miss">Vigat baki</button></div>
+  <div id="list"><div class="empty">Load thay che…</div></div>
+</main>
+<button class="fab hide" id="bAdd">＋ Navo transport</button>
+</div>
+<div id="back" class="hide"></div><div id="sheet" class="hide" role="dialog" aria-modal="true"></div><div id="toast" class="hide" role="status"></div>
+<script>
+'use strict';
+// Settings
+const API='https://script.google.com/macros/s/AKfycbz2zirZECA63WUIToZBUhJJFeZAk5LAJOHr8AKlG5zcvhL0b8RgGE0rg3L22Et4naDtZg/exec';   // Transport data
+const LOGIN_API='https://script.google.com/macros/s/AKfycbw4Vxn6MjSozznDC4cuJbNDjlkl37MZ4YFjwna6viDP_7txWKR5sup6TBpwspgV5dC9/exec'; // NE App login
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ls=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}};
+let TOKEN=null;
+{ // NE App mathi khule to login sathe aave che; URL mathi tarat kadhi nakhiye
+  const u=new URL(location.href),t=u.searchParams.get('ne_token');
+  if(t){ls('ne_token',t);u.searchParams.delete('ne_token');history.replaceState(null,'',u)}
+  TOKEN=t||ls('ne_token');
+}
+let D=ls('ne_transport')||{rows:[],can:{}}, F='all', loaded=false, tt;
+function logout(m){TOKEN=null;D={rows:[],can:{}};loaded=false;try{localStorage.removeItem('ne_token');localStorage.removeItem('ne_transport')}catch(e){} close_();$('#app').classList.add('hide');$('#login').classList.remove('hide');$('#lm').textContent=m||''}
+const MISS={Location:'location',MapsLink:'Maps link',Coverage:'coverage',Delivery:'door/godown',RatePerKg:'rate',MinCharge:'min. charge',GSTIN:'GSTIN/ID',Priority:'main/backup'};
+const missing=r=>Object.keys(MISS).filter(k=>!r[k]).map(k=>MISS[k]);
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.remove('hide');clearTimeout(tt);tt=setTimeout(()=>e.classList.add('hide'),2800)}
+async function api(action,b){
+  let j,res;
+  try{res=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action,token:TOKEN,...b})})}catch(e){throw new Error('Internet connection check karo')}
+  try{j=await res.json()}catch(e){throw new Error('Server javab khoto che. Deployment check karo.')}
+  if(!j.ok){ if(j.code==='AUTH')logout('Farithi login karo'); const x=new Error(j.error);x.code=j.code;throw x}
+  return j.data;
+}
+async function load(say){
+  $('#bRef').disabled=true;
+  try{D=await api('list');loaded=true;ls('ne_transport',D);render();if(say)toast('Updated ✓')}
+  catch(e){ if(e.code==='AUTH'){} else if(D.rows.length){render();toast(e.message+' (juno data dekhay che)')} else $('#list').innerHTML='<div class="empty">'+esc(e.message)+'</div>' }
+  $('#bRef').disabled=false;
+}
+function render(){
+  const q=$('#q').value.trim().toLowerCase();
+  const rows=D.rows.filter(r=>(F==='all'||(F==='main'?r.Priority==='Main':missing(r).length))&&(!q||[r.Transport,r.Location,r.Coverage,r.Contact1,r.Contact2,r.Contact3,r.Note].join(' ').toLowerCase().includes(q)))
+    .sort((a,b)=>(b.Priority==='Main')-(a.Priority==='Main')||a.Transport.localeCompare(b.Transport));
+  $('#cnt').textContent=rows.length+' / '+D.rows.length+' transporter';
+  $('#bAdd').classList.toggle('hide',!(loaded&&D.can.edit));
+  $('#list').innerHTML=rows.map(r=>{
+    const ph=[r.Contact1,r.Contact2,r.Contact3].filter(Boolean),m=missing(r),mob=ph.find(p=>/^[6-9]\d{9}$/.test(p));
+    const l=[r.Delivery&&'Delivery: '+r.Delivery,r.RatePerKg&&'₹'+r.RatePerKg+'/kg',r.MinCharge&&'Min ₹'+r.MinCharge].filter(Boolean).join(' · ');
+    return '<div class="card"><div class="top"><b>'+esc(r.Transport)+'</b>'+(r.Priority?'<span class="tag">'+esc(r.Priority)+'</span>':'')+(loaded&&D.can.edit?'<button class="ed" data-e="'+esc(r.ID)+'">Edit</button>':'')+'</div>'+
+    (r.Location?'<div class="meta">📍 '+esc(r.Location)+'</div>':'')+(r.Coverage?'<div class="meta"><strong>'+esc(r.Coverage)+'</strong></div>':'')+(l?'<div class="meta">'+esc(l)+'</div>':'')+(r.GSTIN?'<div class="meta">GSTIN/ID: '+esc(r.GSTIN)+'</div>':'')+(r.Note?'<div class="meta">'+esc(r.Note)+'</div>':'')+
+    (m.length?'<div class="miss">Baki: '+esc(m.join(', '))+'</div>':'')+
+    '<div class="act">'+ph.map(p=>'<a href="tel:'+esc(p)+'">📞 '+esc(p)+'</a>').join('')+(mob?'<a target="_blank" rel="noopener" href="https://wa.me/91'+esc(mob)+'">WhatsApp</a>':'')+(/^https:\/\//i.test(r.MapsLink)?'<a target="_blank" rel="noopener" href="'+esc(r.MapsLink)+'">Map</a>':'')+'</div></div>'}).join('')
+    ||'<div class="empty">'+(q?'"'+esc(q)+'" mate koi transporter nathi.':'Ahi koi entry nathi.')+'</div>';
+}
+function close_(){$('#sheet').classList.add('hide');$('#back').classList.add('hide')}
+function form(r){
+  const n=!r;r=r||{};
+  const f=(k,l,x='')=>'<div><label for="f'+k+'">'+l+'</label><input class="in" id="f'+k+'" value="'+esc(r[k])+'" '+x+'></div>';
+  const s=(k,l,o)=>'<div><label for="f'+k+'">'+l+'</label><select class="in" id="f'+k+'"><option value="">Nakki nathi</option>'+o.map(v=>'<option'+(v===r[k]?' selected':'')+'>'+v+'</option>').join('')+'</select></div>';
+  $('#sheet').innerHTML='<div class="hd"><h2>'+(n?'Navo transport':'Edit')+'</h2><button id="x" aria-label="Bandh karo">✕</button></div><form id="fm">'+
+    f('Transport','Transport nu naam *','maxlength="80" required')+f('Location','Location (booking office)','maxlength="120"')+
+    f('Contact1','Contact 1 *','type="tel" required')+'<div class="two">'+f('Contact2','Contact 2','type="tel"')+f('Contact3','Contact 3','type="tel"')+'</div>'+
+    f('MapsLink','Google Maps link','type="url" placeholder="https://"')+f('Coverage','Kya state / city ma delivery','maxlength="400" placeholder="Rajasthan: Jaipur, Jodhpur"')+
+    '<div class="two">'+s('Delivery','Door / Godown',['Door','Godown','Both'])+s('Priority','Main / Backup',['Main','Backup'])+f('RatePerKg','Rate per kg (₹)','inputmode="decimal"')+f('MinCharge','Min. charge (₹)','inputmode="decimal"')+'</div>'+
+    f('GSTIN','GSTIN / Transporter ID','maxlength="15"')+f('Note','Note','maxlength="300"')+
+    '<div class="msg" id="m" role="alert"></div><button class="btn" id="sv">Save</button>'+(!n&&D.can.del?'<button type="button" class="btn red" id="dl">Delete</button>':'')+'</form>';
+  $('#sheet').classList.remove('hide');$('#back').classList.remove('hide');$('#sheet').scrollTop=0;$('#x').onclick=close_;
+  const run=async(b,fn)=>{const all=$('#sheet').querySelectorAll('.btn'),t=b.textContent;all.forEach(z=>z.disabled=true);b.textContent='Save thay che…';$('#m').textContent='';
+    try{await fn();ls('ne_transport',D);close_();render()}catch(e){$('#m').textContent=e.message;if(e.code==='STALE')load()} b.textContent=t;all.forEach(z=>z.disabled=false)};
+  $('#fm').onsubmit=e=>{e.preventDefault();const row={ID:r.ID||'',UpdatedAt:r.UpdatedAt||''};$('#fm').querySelectorAll('.in').forEach(i=>row[i.id.slice(1)]=i.value);
+    run($('#sv'),async()=>{const o=await api('save',{row});D.rows=D.rows.filter(z=>z.ID!==o.ID).concat(o);toast('Sheet ma save thayu ✓')})};
+  if($('#dl'))$('#dl').onclick=()=>{if(confirm(r.Transport+' delete karvu che?'))run($('#dl'),async()=>{await api('delete',{id:r.ID,updatedAt:r.UpdatedAt});D.rows=D.rows.filter(z=>z.ID!==r.ID);toast('Delete thayu ✓')})};
+}
+$('#list').onclick=e=>{const b=e.target.closest('[data-e]');if(b)form(D.rows.find(r=>r.ID===b.dataset.e))};
+$('#chips').onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;F=b.dataset.f;document.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c===b));render()};
+$('#q').oninput=render;$('#bAdd').onclick=()=>form(null);$('#bRef').onclick=()=>load(true);$('#bOut').onclick=()=>{if(confirm('Logout karvu che?'))logout()};$('#back').onclick=close_;
+function start(){$('#login').classList.add('hide');$('#app').classList.remove('hide');if(D.rows.length)render();load()}
+$('#login').onsubmit=async e=>{e.preventDefault();const b=$('#lB'),m=$('#lm');m.textContent='';b.disabled=true;
+  try{const r=await fetch(LOGIN_API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'login',mobile:$('#lM').value.replace(/\D/g,''),pin:$('#lP').value.trim()})}),j=await r.json();
+    if(!j.ok)m.textContent=j.error||'Login na thayu';
+    else if(j.data.user&&j.data.user.mustChange)m.textContent='Pehla NE App ma login kari ne navo PIN banavo';
+    else{TOKEN=j.data.token;ls('ne_token',TOKEN);$('#list').innerHTML='<div class="empty">Load thay che…</div>';start()}
+  }catch(x){m.textContent='Login server sudhi pohchi na shakayu. Internet check karo.'}
+  $('#lP').value='';b.disabled=false};
+if(TOKEN)start();else logout();
+</script>
+</body>
+</html>
