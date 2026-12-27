@@ -290,7 +290,7 @@ function formC(c){
   const n=!c;c=c||{};
   const s=(k,l,f)=>'<div><label for="f'+k+'">'+l+'</label><select class="in" id="f'+k+'">'+tOpts(c[k],f)+'</select></div>';
   open_(n?'Navo customer':'Customer edit','<form id="fm">'+inp(c,'Customer','Customer nu naam *','maxlength="100" required')+
-    '<div class="two">'+inp(c,'Mobile','Contact 1 *','type="tel" required')+(D.v>=12?inp(c,'Mobile2','Contact 2','type="tel" placeholder="Hoy to j"'):'')+'</div>'+'<div class="two">'+inp(c,'City','City','maxlength="60"')+inp(c,'State','State','maxlength="40" list="sts" autocomplete="off"')+'</div><datalist id="sts">'+STATES.map(x=>'<option value="'+x+'">').join('')+'</datalist>'+
+    '<div class="two">'+inp(c,'Mobile','Contact 1 *','type="tel" required')+(D.v>=12?inp(c,'Mobile2','Contact 2','type="tel" placeholder="હોય તોજ"'):'')+'</div>'+'<div class="two">'+inp(c,'City','City','maxlength="60"')+inp(c,'State','State','maxlength="40" list="sts" autocomplete="off"')+'</div><datalist id="sts">'+STATES.map(x=>'<option value="'+x+'">').join('')+'</datalist>'+
     s('Transport1','Main transport','Nakki nathi')+s('Transport2','Backup transport','Nathi')+inp(c,'Note','Note','maxlength="300"')+tail(n));
   $('#fm').onsubmit=e=>{e.preventDefault();const row=vals(c);if(!dupOk('c',row,c))return;
     run($('#sv'),async()=>{const o=await api('csave',{row});D.cust=custs().filter(z=>z.ID!==o.ID).concat(o);toast('Sheet ma save thayu ✓')})};
