@@ -69,6 +69,7 @@ header .logo{flex:none;width:38px;height:36px;margin-left:6px}
 #tabs{display:flex;gap:4px;max-width:760px;margin:0 auto;padding:4px 12px 0;border-bottom:1px solid var(--line)}
 #tabs button{flex:1;background:none;border:0;border-bottom:2px solid transparent;padding:12px;font-weight:500;color:var(--muted)}#tabs button[aria-pressed=true]{color:var(--text);font-weight:600;border-color:#f78166}
 .tr{border-top:1px solid var(--line);margin-top:12px;padding-top:12px}.tr b{font-size:15px}.tr .act{margin-top:8px}
+.mp{color:var(--blue)}.ap{display:flex;align-items:center;gap:12px;padding:10px 12px;margin-top:8px;border:1px solid var(--line);border-radius:6px;background:var(--ctl);color:var(--text);text-decoration:none;font-size:22px}.ap b{display:block;font-size:15px;font-weight:600}.ap small{display:block;font-size:13px;color:var(--muted)}
 .one{margin-top:12px}.ln{color:var(--blue);text-decoration:none}.act .ed{padding:9px 12px}
 .tb{overflow:auto;border:1px solid var(--line);border-radius:6px}.tb table{border-collapse:collapse;font-size:13px}.tb th,.tb td{padding:6px;text-align:left;white-space:nowrap;max-width:200px;overflow:hidden;text-overflow:ellipsis;border-bottom:1px solid var(--line)}.tb .in{padding:7px;min-width:135px;font-size:14px}
 .ck{display:flex;align-items:center;gap:8px}.ck input{width:20px;height:20px}
@@ -130,7 +131,26 @@ const STATES='ANDHRA PRADESH,ARUNACHAL PRADESH,ASSAM,BIHAR,CHHATTISGARH,GOA,GUJA
 const place=c=>[c.City,c.State].filter(Boolean).join(', ');
 const tel=(p,l)=>'<a href="tel:'+esc(p)+'">📞 '+esc(l||p)+'</a>';
 const wa=p=>/^[6-9]\d{9}$/.test(p||'')?'<a target="_blank" rel="noopener" href="https://wa.me/91'+esc(p)+'">WhatsApp</a>':'';
-const map=r=>/^https:\/\//i.test(r.MapsLink)?'<a target="_blank" rel="noopener" href="'+esc(r.MapsLink)+'">Map</a>':'';
+const mapUrl=r=>/^https:\/\//i.test(r.MapsLink)?r.MapsLink:r.Location?'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(r.Transport+' '+r.Location):'';
+const map=r=>mapUrl(r)?'<button class="ed mp" data-m="'+esc(r.ID)+'">Map ▾</button>':'';
+const UA=navigator.userAgent,OS=/Android/i.test(UA)?'a':/iPhone|iPad|iPod/.test(UA)||(/Mac/.test(UA)&&navigator.maxTouchPoints>1)?'i':'pc';
+// Google Maps sivay ni app link mathi jagya leti nathi, etle address copy karine app kholiye. Phone ma store page nu Open button app khole che.
+const store=(a,i,w)=>OS==='a'?'https://play.google.com/store/apps/details?id='+a:OS==='i'?'https://apps.apple.com/in/app/id'+i:w;
+const APPS=[['Porter','📦','Parcel / tempo',store('com.theporter.android.customerapp','1109398410','https://porter.in/')],['Rapido','🏍️','Bike / auto',store('com.rapido.passenger','1198464606','')],
+  ['Uber','🚗','Cab / auto',OS==='pc'?'https://m.uber.com/':'https://m.uber.com/ul/?action=setPickup&pickup=my_location'],['Ola','🚕','Cab / auto',store('com.olacabs.customer','539179365','https://book.olacabs.com/')]];
+function copy(){const i=$('#mt');let ok=false;i.focus();i.select();i.setSelectionRange(0,999);try{ok=document.execCommand('copy')}catch(e){}
+  if(!ok&&navigator.clipboard)navigator.clipboard.writeText(i.value).catch(()=>{});i.blur();toast('Address copy thayu. App ma drop location ma Paste karo.')}
+function menuM(r){
+  const row=(href,ic,n,sub,x='')=>'<a class="ap" target="_blank" rel="noopener" href="'+esc(href)+'"'+x+'><span>'+ic+'</span><span><b>'+n+'</b><small>'+sub+'</small></span></a>';
+  open_(esc(tName(r)),row(mapUrl(r),'📍','Google Maps',/^https:/i.test(r.MapsLink)?'Sidhi jagya khulshe':'Lakhelu location shodhshe')+
+    '<label for="mt">Biji app mate address (jarur hoy to sudharo)</label><input class="in" id="mt" value="'+esc([r.Transport,r.Location].filter(Boolean).join(', '))+'">'+
+    (r.Location?'':'<div class="miss">Location lakhelu nathi, etle fakt naam copy thashe. Pehla Google Maps ma jagya joi lo.</div>')+
+    '<p class="meta">Niche ni app dabavsho etle address copy thashe ane app khulshe. App ma <strong>drop location</strong> ma Paste karo.'+(OS==='pc'?'':' Store nu page khule to <strong>Open</strong> dabavo.')+'</p>'+
+    APPS.filter(a=>a[3]).map(a=>row(a[3],a[1],a[0],a[2],' data-cp')).join('')+
+    (OS==='pc'?'<p class="meta">Rapido fakt phone ma chale che.</p>':'')+(OS==='a'?row('geo:0,0?q='+encodeURIComponent(r.Transport+' '+r.Location),'📱','Phone ni biji app','Tamara phone ma je map app hoy te',' data-geo'):''));
+  $('#sheet').querySelectorAll('[data-cp]').forEach(a=>a.onclick=copy);
+  const g=$('#sheet').querySelector('[data-geo]');if(g){g.removeAttribute('target');g.onclick=()=>{g.href='geo:0,0?q='+encodeURIComponent($('#mt').value)}}
+}
 const tName=r=>r.Transport+(D.rows.some(z=>z!==r&&z.Transport===r.Transport)&&r.Location?' ('+r.Location+')':'');
 const tOpts=(sel,first)=>'<option value="">'+first+'</option>'+[...D.rows].sort((a,b)=>a.Transport.localeCompare(b.Transport)).map(r=>'<option value="'+esc(r.ID)+'"'+(r.ID===sel?' selected':'')+'>'+esc(tName(r))+'</option>').join('');
 function render(){
@@ -266,7 +286,7 @@ async function one(id,t,el){const c=custs().find(z=>z.ID===id);if(!c||!t)return;
   try{const o=await api('csave',{row:{...c,Transport1:t,Transport2:tById(c.Transport2)&&c.Transport2!==t?c.Transport2:''}});D.cust=custs().map(z=>z.ID===o.ID?o:z);ls('ne_transport',D);toast(c.Customer+': '+tById(t).Transport+' ✓')}catch(e){toast(e.message);if(e.code==='STALE')load()}
   render()}
 $('#list').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
-  if(d.e)form(D.rows.find(r=>r.ID===d.e));else if(d.ce)formC(custs().find(c=>c.ID===d.ce));else if(d.c)setView('c',d.c);else if('i' in d)importC();else if(b.id==='more'){LIM+=200;render()}};
+  if(d.m)menuM(tById(d.m));else if(d.e)form(D.rows.find(r=>r.ID===d.e));else if(d.ce)formC(custs().find(c=>c.ID===d.ce));else if(d.c)setView('c',d.c);else if('i' in d)importC();else if(b.id==='more'){LIM+=200;render()}};
 $('#list').onchange=e=>{const t=e.target;if(t.dataset.one)one(t.dataset.one,t.value,t);
   else if(t.id==='bk'&&t.value){const r=shownC();if(confirm(r.length+' customer ne '+tById(t.value).Transport+' aapvu che?'))assign(r.map(c=>c.ID),t.value,t);else t.value=''}};
 $('#chips').onclick=e=>{const b=e.target.closest('button');if(!b)return;if('i' in b.dataset)return importC();if('x' in b.dataset)CT='';else F=b.dataset.f;LIM=60;render()};
