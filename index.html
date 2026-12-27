@@ -2,7 +2,7 @@
 <html lang="gu-Latn">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="color-scheme" content="dark light">
 <meta name="theme-color" content="#010409">
 <title>Transport - Navi Energy</title>
@@ -48,8 +48,8 @@ main{max-width:760px;margin:0 auto;padding:16px 12px 100px}
 .act a{text-decoration:none;color:var(--blue);background:var(--ctl);border:1px solid var(--line);border-radius:6px;padding:9px 12px;font-weight:500;font-size:14px}
 .fab{position:fixed;right:16px;bottom:calc(env(safe-area-inset-bottom) + 18px);background:var(--btn);color:#fff;border:1px solid rgba(255,255,255,.15);border-radius:6px;padding:13px 18px;font-weight:600;box-shadow:0 8px 24px var(--shadow);z-index:4}
 #back{position:fixed;inset:0;background:var(--shade);z-index:20}
-#sheet{position:fixed;inset:auto 0 0;z-index:21;background:var(--card);border:1px solid var(--line);border-bottom:0;border-radius:12px 12px 0 0;max-height:92vh;overflow:auto;max-width:760px;margin:0 auto;padding:16px 16px calc(env(safe-area-inset-bottom) + 18px)}
-#sheet h2{margin:0;font-size:18px;font-weight:600;flex:1}.hd{display:flex;align-items:center}.hd button{border:0;background:none;color:var(--muted);font-size:20px;width:44px;height:44px}
+#sheet{position:fixed;inset:auto 0 0;z-index:21;background:var(--card);border:1px solid var(--line);border-bottom:0;border-radius:12px 12px 0 0;max-height:92vh;max-height:92dvh;overflow:auto;overscroll-behavior:contain;max-width:760px;margin:0 auto;padding:0 16px calc(env(safe-area-inset-bottom) + 18px)}
+#sheet h2{margin:0;font-size:18px;font-weight:600;flex:1}.hd{display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:2;background:var(--card);margin:0 -16px 12px;padding:10px 16px;border-bottom:1px solid var(--line)}#sheet h2{min-width:0;overflow-wrap:anywhere}.hd button{flex:none;border:1px solid var(--line);border-radius:6px;background:var(--ctl);font-size:18px;width:44px;height:44px;padding:0}
 label{display:block;font-size:14px;font-weight:500;margin:12px 0 6px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
 .btn{width:100%;padding:12px;border:1px solid rgba(255,255,255,.15);border-radius:6px;background:var(--btn);color:#fff;font-weight:600;margin-top:16px}
@@ -70,6 +70,7 @@ header .logo{flex:none;width:38px;height:36px;margin-left:6px}
 #tabs button{flex:1;background:none;border:0;border-bottom:2px solid transparent;padding:12px;font-weight:500;color:var(--muted)}#tabs button[aria-pressed=true]{color:var(--text);font-weight:600;border-color:#f78166}
 .tr{border-top:1px solid var(--line);margin-top:12px;padding-top:12px}.tr b{font-size:15px}.tr .act{margin-top:8px}
 .mp{color:var(--blue)}.ap{display:flex;align-items:center;gap:12px;padding:10px 12px;margin-top:8px;border:1px solid var(--line);border-radius:6px;background:var(--ctl);color:var(--text);text-decoration:none;font-size:22px}.ap>span:first-child{flex:none;width:56px;text-align:center}.ap img{display:block;width:56px;height:56px;border-radius:10px}.ap b{display:block;font-size:15px;font-weight:600}.ap small{display:block;font-size:13px;color:var(--muted)}
+.by{border-top:1px solid var(--line);margin-top:12px;padding-top:8px;font-size:12px;color:var(--muted)}.by b{font-weight:500;color:var(--text)}
 .one{margin-top:12px}.ln{color:var(--blue);text-decoration:none}.act .ed{padding:9px 12px}
 .tb{overflow:auto;border:1px solid var(--line);border-radius:6px}.tb table{border-collapse:collapse;font-size:13px}.tb th,.tb td{padding:6px;text-align:left;white-space:nowrap;max-width:200px;overflow:hidden;text-overflow:ellipsis;border-bottom:1px solid var(--line)}.tb .in{padding:7px;min-width:135px;font-size:14px}
 .ck{display:flex;align-items:center;gap:8px}.ck input{width:20px;height:20px;flex:none}.ck small{display:block;font-weight:400;color:var(--muted)}
@@ -127,6 +128,7 @@ const words=()=>$('#q').value.trim().toLowerCase().split(/\s+/).filter(Boolean);
 const hit=(w,a)=>{const t=a.join(' ').toLowerCase();return w.every(x=>t.includes(x))};
 const tById=id=>D.rows.find(r=>r.ID===id);
 const custs=()=>D.cust||[];
+const boss=()=>loaded&&(D.can.admin??D.can.del);
 const STATES='ANDHRA PRADESH,ARUNACHAL PRADESH,ASSAM,BIHAR,CHHATTISGARH,GOA,GUJARAT,HARYANA,HIMACHAL PRADESH,JHARKHAND,KARNATAKA,KERALA,MADHYA PRADESH,MAHARASHTRA,MANIPUR,MEGHALAYA,MIZORAM,NAGALAND,ODISHA,PUNJAB,RAJASTHAN,SIKKIM,TAMIL NADU,TELANGANA,TRIPURA,UTTAR PRADESH,UTTARAKHAND,WEST BENGAL,ANDAMAN AND NICOBAR,CHANDIGARH,DADRA AND NAGAR HAVELI AND DAMAN AND DIU,DELHI,JAMMU AND KASHMIR,LADAKH,LAKSHADWEEP,PUDUCHERRY'.split(',');
 const place=c=>[c.City,c.State].filter(Boolean).join(', ');
 const tel=(p,l)=>'<a href="tel:'+esc(p)+'">📞 '+esc(l||p)+'</a>';
@@ -153,12 +155,22 @@ function menuM(r,back){
 }
 const tName=r=>r.Transport+(D.rows.some(z=>z!==r&&z.Transport===r.Transport)&&r.Location?' ('+r.Location+')':'');
 const tOpts=(sel,first)=>'<option value="">'+first+'</option>'+[...D.rows].sort((a,b)=>a.Transport.localeCompare(b.Transport)).map(r=>'<option value="'+esc(r.ID)+'"'+(r.ID===sel?' selected':'')+'>'+esc(tName(r))+'</option>').join('');
+const when=t=>{const d=new Date(t);return isNaN(d)?'':d.toLocaleString('en-IN',{day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit'})};
+const by=r=>{const l=(t,n,d)=>'<div>'+t+': <b>'+esc(n)+'</b>'+(when(d)?', '+when(d):'')+'</div>';
+  const o=(r.CreatedBy?l('Umeryu',r.CreatedBy,r.CreatedAt):'')+(r.UpdatedBy&&r.UpdatedBy!=='setup'&&!(r.CreatedBy&&r.CreatedAt===r.UpdatedAt)?l('Chhello sudharo',r.UpdatedBy,r.UpdatedAt):'');
+  return o?'<div class="by">'+o+'</div>':''};
+async function trash(){
+  open_('Delete thayela record','<div id="tl" class="empty">Load thay che…</div>');
+  try{const a=await api('trash');const e=$('#tl');if(!e)return;e.className='';e.innerHTML=a.map(x=>'<div class="tr"><b>'+esc(x.name)+'</b><div class="meta">'+esc([x.type,x.place].filter(Boolean).join(', '))+'</div><div class="meta">Delete karyu: <strong>'+esc(x.by)+'</strong>'+(when(x.at)?', '+when(x.at):'')+'</div></div>').join('')||'<div class="empty">Haju kai delete nathi thayu.</div>'}
+  catch(e){if($('#tl'))$('#tl').textContent=e.message}
+}
 function render(){
   document.querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===V));
   const c=V==='c',chip=(f,l)=>'<button class="chip'+(F===f?' on':'')+'" data-f="'+f+'">'+l+'</button>';
   $('#q').placeholder=c?'Customer, city, state ke transport':'City, state, naam ke number shodho';
-  $('#chips').innerHTML=c?(CT&&tById(CT)?'<button class="chip on" data-x>'+esc(tById(CT).Transport)+' ✕</button>':'')+chip('all','Badha')+chip('miss','Transport baki')+(loaded&&D.can.del&&D.cust?'<button class="chip" data-i>Excel mathi umero</button>':'')
+  $('#chips').innerHTML=c?(CT&&tById(CT)?'<button class="chip on" data-x>'+esc(tById(CT).Transport)+' ✕</button>':'')+chip('all','Badha')+chip('miss','Transport baki')+(boss()&&D.cust?'<button class="chip" data-i>Excel mathi umero</button>':'')
     :chip('all','Badha')+chip('main','Main')+chip('miss','Vigat baki');
+  if(loaded&&D.can.admin)$('#chips').insertAdjacentHTML('beforeend','<button class="chip" data-tr>Delete thayela</button>');
   DUP=dups(V);if(DUP.size)$('#chips').insertAdjacentHTML('beforeend',chip('dup','⚠ Duplicate '+DUP.size));else if(F==='dup'){F='all';return render()}
   $('#bAdd').textContent=c?'＋ Navo customer':'＋ Navo transport';
   $('#bAdd').classList.toggle('hide',!(loaded&&D.can.edit&&(!c||D.cust)));
@@ -175,7 +187,7 @@ function renderT(){
     return '<div class="card"><div class="top"><b>'+esc(r.Transport)+'</b>'+(r.Priority?'<span class="tag">'+esc(r.Priority)+'</span>':'')+(loaded&&D.can.edit?'<button class="ed" data-e="'+esc(r.ID)+'">Edit</button>':'')+'</div>'+
     (r.Location?'<div class="meta">📍 '+esc(r.Location)+'</div>':'')+(r.Coverage?'<div class="meta"><strong>'+esc(r.Coverage)+'</strong></div>':'')+(l?'<div class="meta">'+esc(l)+'</div>':'')+(r.GSTIN?'<div class="meta">GSTIN/ID: '+esc(r.GSTIN)+'</div>':'')+(r.Note?'<div class="meta">'+esc(r.Note)+'</div>':'')+
     (m.length?'<div class="miss">Baki: '+esc(m.join(', '))+'</div>':'')+
-    '<div class="act">'+(n[r.ID]?'<button class="ed" data-c="'+esc(r.ID)+'">'+n[r.ID]+' customer</button>':'')+ph.map(p=>tel(p)).join('')+wa(mob)+map(r)+'</div></div>'}).join('')
+    '<div class="act">'+(n[r.ID]?'<button class="ed" data-c="'+esc(r.ID)+'">'+n[r.ID]+' customer</button>':'')+ph.map(p=>tel(p)).join('')+wa(mob)+map(r)+'</div>'+by(r)+'</div>'}).join('')
     ||'<div class="empty">'+(q.length?'"'+esc($('#q').value.trim())+'" mate koi transporter nathi.':'Ahi koi entry nathi.')+'</div>';
 }
 function shownC(){
@@ -188,22 +200,31 @@ function renderC(){
   const all=custs(),rows=shownC(),ed=loaded&&D.can.edit;
   $('#cnt').textContent=rows.length+' / '+all.length+' customer';
   if(loaded&&!D.cust){$('#list').innerHTML='<div class="empty">Customer mate script nu navu version Deploy karvanu baki che.</div>';return}
-  if(!all.length){$('#list').innerHTML='<div class="empty">Haju koi customer nathi.'+(ed&&D.can.del?'<br>Excel mathi badha ek sathe lavi shakay.<br><button class="btn" data-i>Excel mathi umero</button>':'')+'</div>';return}
+  if(!all.length){$('#list').innerHTML='<div class="empty">Haju koi customer nathi.'+(boss()?'<br>Excel mathi badha ek sathe lavi shakay.<br><button class="btn" data-i>Excel mathi umero</button>':'')+'</div>';return}
   const line=(id,l)=>{const t=tById(id);if(!t)return '';const p=[t.Contact1,t.Contact2,t.Contact3].filter(Boolean);
     return '<div class="tr"><div class="top"><b>🚚 '+esc(tName(t))+'</b><span class="tag">'+l+'</span></div><div class="act">'+(p[0]?tel(p[0]):'')+wa(p.find(x=>/^[6-9]\d{9}$/.test(x)))+map(t)+'</div></div>'};
-  const bulk=loaded&&D.can.del&&F==='miss'&&words().length&&rows.length>1;
+  const bulk=boss()&&F==='miss'&&words().length&&rows.length>1;
   $('#list').innerHTML=(loaded&&!(D.v>=4)?'<div class="miss" style="margin:0 0 12px">'+OLD+'</div>':'')+(bulk?'<div class="card"><label for="bk" style="margin-top:0">Aa '+rows.length+' customer ne ek j transport aapo</label><select class="in" id="bk">'+tOpts('','Transport pasand karo')+'</select></div>':'')+
     rows.slice(0,LIM).map(c=>'<div class="card"><div class="top"><b>'+esc(c.Customer)+'</b>'+(ed?'<button class="ed" data-ce="'+esc(c.ID)+'">Edit</button>':'')+'</div>'+
       (place(c)?'<div class="meta">📍 '+esc(place(c))+'</div>':'')+(c.Mobile?'<div class="meta">Mobile: <a class="ln" href="tel:'+esc(c.Mobile)+'">'+esc(c.Mobile)+'</a></div>':'')+(c.Note?'<div class="meta">'+esc(c.Note)+'</div>':'')+
-      (tById(c.Transport1)?line(c.Transport1,'Main'):ed?'<select class="in one" data-one="'+esc(c.ID)+'" aria-label="'+esc(c.Customer)+' nu transport">'+tOpts('','⚠ Transport pasand karo')+'</select>':'<div class="miss">Transport nakki nathi</div>')+line(c.Transport2,'Backup')+'</div>').join('')+
+      (tById(c.Transport1)?line(c.Transport1,'Main'):ed?'<select class="in one" data-one="'+esc(c.ID)+'" aria-label="'+esc(c.Customer)+' nu transport">'+tOpts('','⚠ Transport pasand karo')+'</select>':'<div class="miss">Transport nakki nathi</div>')+line(c.Transport2,'Backup')+by(c)+'</div>').join('')+
     (rows.length>LIM?'<button class="btn red" id="more" style="color:var(--text)">Vadhu batavo ('+(rows.length-LIM)+' baki)</button>':'')||'<div class="empty">'+($('#q').value.trim()?'"'+esc($('#q').value.trim())+'" mate koi customer nathi.':'Ahi koi customer nathi.')+'</div>';
 }
 function setView(v,t){V=v;CT=t||'';F='all';LIM=60;$('#q').value='';ls('ne_transport_tab',v);render();scrollTo(0,0)}
-function close_(){$('#sheet').classList.add('hide');$('#back').classList.add('hide')}
-function open_(title,html){$('#sheet').innerHTML='<div class="hd"><h2>'+title+'</h2><button id="x" aria-label="Bandh karo">✕</button></div>'+html;
-  $('#sheet').classList.remove('hide');$('#back').classList.remove('hide');$('#sheet').scrollTop=0;$('#x').onclick=close_}
-async function run(b,fn){const all=$('#sheet').querySelectorAll('.btn'),t=b.textContent;all.forEach(z=>z.disabled=true);b.textContent='Save thay che…';$('#m').textContent='';
-  try{await fn();ls('ne_transport',D);close_();render()}catch(e){$('#m').textContent=e.message;if(e.code==='STALE')load()} b.textContent=t;all.forEach(z=>z.disabled=false)}
+// Panel: ✕, bahar tap, Esc ke phone nu Back, badha thi bandh thay
+let PUSHED=false,BUSY=false,BASE='';
+const snap=()=>JSON.stringify([...$('#sheet').querySelectorAll('#fm .in,#pt')].map(i=>i.value));
+const hide_=()=>{$('#sheet').classList.add('hide');$('#back').classList.add('hide');$('#sheet').innerHTML=''};
+function close_(){hide_();if(PUSHED){PUSHED=false;history.back()}}
+const mayClose=()=>{if(BUSY){toast('Save thay che, thodi vaar raah juo');return false}return snap()===BASE||confirm('Lakhelu save nathi thayu. Bandh karvu che?')};
+const tryClose=()=>{if(mayClose())close_()};
+addEventListener('popstate',()=>{if(!PUSHED)return;if(mayClose()){PUSHED=false;hide_()}else history.pushState({p:1},'')});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#sheet').classList.contains('hide'))tryClose()});
+function open_(title,html){$('#sheet').innerHTML='<div class="hd"><h2>'+title+'</h2><button type="button" id="x" data-shut aria-label="Bandh karo" title="Bandh karo">✕</button></div>'+html;
+  $('#sheet').classList.remove('hide');$('#back').classList.remove('hide');$('#sheet').scrollTop=0;$('#sheet').querySelectorAll('[data-shut]').forEach(b=>b.onclick=tryClose);BASE=snap();
+  if(!PUSHED){PUSHED=true;history.pushState({p:1},'')}}
+async function run(b,fn){const all=$('#sheet').querySelectorAll('.btn'),t=b.textContent;all.forEach(z=>z.disabled=true);b.textContent='Save thay che…';$('#m').textContent='';BUSY=true;
+  try{await fn();BUSY=false;ls('ne_transport',D);close_();render()}catch(e){BUSY=false;if($('#m'))$('#m').textContent=e.message;if(e.code==='STALE')load()} b.textContent=t;all.forEach(z=>z.disabled=false)}
 const inp=(r,k,l,x='')=>'<div><label for="f'+k+'">'+l+'</label><input class="in" id="f'+k+'" value="'+esc(r[k])+'" '+x+'></div>';
 const vals=r=>{const row={ID:r.ID||'',UpdatedAt:r.UpdatedAt||''};$('#fm').querySelectorAll('.in').forEach(i=>row[i.id.slice(1)]=i.value);return row};
 const tail=n=>'<div class="msg" id="m" role="alert"></div><button class="btn" id="sv">Save</button>'+(!n&&D.can.del?'<button type="button" class="btn red" id="dl">Delete</button>':'')+'</form>';
@@ -320,9 +341,9 @@ $('#list').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b
   if(d.m)menuM(tById(d.m));else if(d.e)form(D.rows.find(r=>r.ID===d.e));else if(d.ce)formC(custs().find(c=>c.ID===d.ce));else if(d.c)setView('c',d.c);else if('i' in d)importC();else if(b.id==='more'){LIM+=200;render()}};
 $('#list').onchange=e=>{const t=e.target;if(t.dataset.one)one(t.dataset.one,t.value,t);
   else if(t.id==='bk'&&t.value){const r=shownC();if(confirm(r.length+' customer ne '+tById(t.value).Transport+' aapvu che?'))assign(r.map(c=>c.ID),t.value,t);else t.value=''}};
-$('#chips').onclick=e=>{const b=e.target.closest('button');if(!b)return;if('i' in b.dataset)return importC();if('x' in b.dataset)CT='';else F=b.dataset.f;LIM=60;render()};
+$('#chips').onclick=e=>{const b=e.target.closest('button');if(!b)return;if('i' in b.dataset)return importC();if('tr' in b.dataset)return trash();if('x' in b.dataset)CT='';else F=b.dataset.f;LIM=60;render()};
 $('#tabs').onclick=e=>{const b=e.target.closest('[data-v]');if(b)setView(b.dataset.v)};
-$('#q').oninput=()=>{LIM=60;render()};$('#bAdd').onclick=()=>V==='c'?formC(null):form(null);$('#bRef').onclick=()=>load(true);$('#bOut').onclick=()=>{if(confirm('Logout karvu che?'))logout()};$('#back').onclick=close_;
+$('#q').oninput=()=>{LIM=60;render()};$('#bAdd').onclick=()=>V==='c'?formC(null):form(null);$('#bRef').onclick=()=>load(true);$('#bOut').onclick=()=>{if(confirm('Logout karvu che?'))logout()};$('#back').onclick=tryClose;
 function start(){$('#login').classList.add('hide');$('#app').classList.remove('hide');if(D.rows.length)render();load();porterBack()}
 $('#login').onsubmit=async e=>{e.preventDefault();const b=$('#lB'),m=$('#lm');m.textContent='';b.disabled=true;
   try{TOKEN=(await api('login',{username:$('#lM').value,pin:$('#lP').value})).token;ls('ne_transport_token',TOKEN);$('#list').innerHTML='<div class="empty">Load thay che…</div>';start()}
