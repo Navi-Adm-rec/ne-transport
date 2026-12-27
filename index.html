@@ -310,7 +310,7 @@ function renderP(){
   $('#list').innerHTML=(rows.slice(0,LIM).map(p=>{const t=tById(p.TransportID),n=ago(p.Date);
     return '<div class="card"><div class="top"><b>'+esc(p.Customer)+'</b>'+(mineP(p)?'<button class="ed" data-pe="'+esc(p.ID)+'">Edit</button>':'')+'</div>'+
     '<div class="meta">📅 '+esc(day(p.Date))+(p.City?' · 📍 '+esc(p.City):'')+'</div>'+
-    '<div class="meta">📦 <strong>'+esc(p.Goods)+'</strong>'+(p.Packages?' · '+esc(p.Packages)+' nag':'')+'</div>'+
+    (p.Goods||p.Packages?'<div class="meta">📦 '+[p.Goods&&'<strong>'+esc(p.Goods)+'</strong>',p.Packages&&esc(p.Packages)+' nag'].filter(Boolean).join(' · ')+'</div>':'')+
     '<div class="meta">🚚 <strong>'+esc(pT(p))+'</strong></div>'+
     '<div class="two nos"><div><small>Invoice number</small><b>'+esc(p.InvoiceNo)+'</b></div><div><small>LR number</small><b'+(p.LRNo?'>'+esc(p.LRNo):' class="no">Baki'+(n>0?', '+n+' divas thi':''))+'</b></div></div>'+
     (p.Note?'<div class="meta">'+esc(p.Note)+'</div>':'')+
@@ -332,7 +332,7 @@ function formP(p){
   open_(n?'Navo parcel':'Parcel edit','<form id="fm">'+
     '<div><label for="fParty">Party *</label><input class="in" id="fParty" value="'+esc(lab)+'" list="pts" maxlength="160" autocomplete="off" placeholder="Naam lakho, list mathi pasand karo" required></div><datalist id="pts">'+[...custs()].sort((a,b)=>a.Customer.localeCompare(b.Customer)).map(c=>'<option value="'+esc(cLab(c))+'">').join('')+'</datalist>'+
     '<div><label for="fTransportID">Transport *</label><select class="in" id="fTransportID" required>'+tOpts(p.TransportID,'Pasand karo')+(gone?'<option value="'+esc(p.TransportID)+'" selected>'+esc(p.Transport)+' (delete thayelu)</option>':'')+'</select></div>'+
-    inp(p,'Goods','Kayo saman *','maxlength="200" required placeholder="Solar panel, inverter, ACDB"')+
+    inp(p,'Goods','Kayo saman','maxlength="200" placeholder="Solar panel, inverter, ACDB"')+
     '<div class="two">'+inp(p,'Packages','Ketla nag','maxlength="30" inputmode="numeric"')+inp(p,'Date','Tarikh *','type="date" required max="'+today()+'"')+
     inp(p,'InvoiceNo','Invoice number *','maxlength="80" required autocomplete="off"')+inp(p,'LRNo','LR number','maxlength="80" autocomplete="off" placeholder="Pachhi pan lakhay"')+'</div>'+
     inp(p,'Note','Note','maxlength="300"')+
@@ -351,7 +351,7 @@ function formP(p){
   if($('#dl'))$('#dl').onclick=()=>{if(confirm(p.Customer+' nu parcel (invoice '+p.InvoiceNo+') delete karvu che?'))run($('#dl'),async()=>{await api('pdelete',{id:p.ID,updatedAt:p.UpdatedAt});D.parcels=parcels().filter(z=>z.ID!==p.ID);D.pn=Math.max(0,(D.pn||1)-1);toast('Delete thayu ✓')})};
 }
 function formLR(p){
-  open_('LR number','<form id="fm"><div class="meta"><strong>'+esc(p.Customer)+'</strong><br>'+esc(pT(p))+' · '+esc(day(p.Date))+'<br>'+esc(p.Goods)+' · Invoice '+esc(p.InvoiceNo)+'</div>'+
+  open_('LR number','<form id="fm"><div class="meta"><strong>'+esc(p.Customer)+'</strong><br>'+esc(pT(p))+' · '+esc(day(p.Date))+'<br>'+(p.Goods?esc(p.Goods)+' · ':'')+'Invoice '+esc(p.InvoiceNo)+'</div>'+
     inp(p,'LRNo','LR number *','maxlength="80" required autocomplete="off"')+'<div class="msg" id="m" role="alert"></div><button class="btn" id="sv">Save</button></form>');
   $('#fLRNo').focus();
   $('#fm').onsubmit=e=>{e.preventDefault();const lr=$('#fLRNo').value;if(nk(lr)!==nk(p.LRNo)&&!askNo({LRNo:lr,TransportID:p.TransportID},p.ID))return;
