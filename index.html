@@ -128,6 +128,7 @@ const words=()=>$('#q').value.trim().toLowerCase().split(/\s+/).filter(Boolean);
 const hit=(w,a)=>{const t=a.join(' ').toLowerCase();return w.every(x=>t.includes(x))};
 const tById=id=>D.rows.find(r=>r.ID===id);
 const custs=()=>D.cust||[];
+const mine=r=>loaded&&D.can.edit&&(!(D.v>=8)||r.own);   // potanu record ke Admin
 const boss=()=>loaded&&(D.can.admin??D.can.del);
 const STATES='ANDHRA PRADESH,ARUNACHAL PRADESH,ASSAM,BIHAR,CHHATTISGARH,GOA,GUJARAT,HARYANA,HIMACHAL PRADESH,JHARKHAND,KARNATAKA,KERALA,MADHYA PRADESH,MAHARASHTRA,MANIPUR,MEGHALAYA,MIZORAM,NAGALAND,ODISHA,PUNJAB,RAJASTHAN,SIKKIM,TAMIL NADU,TELANGANA,TRIPURA,UTTAR PRADESH,UTTARAKHAND,WEST BENGAL,ANDAMAN AND NICOBAR,CHANDIGARH,DADRA AND NAGAR HAVELI AND DAMAN AND DIU,DELHI,JAMMU AND KASHMIR,LADAKH,LAKSHADWEEP,PUDUCHERRY'.split(',');
 const place=c=>[c.City,c.State].filter(Boolean).join(', ');
@@ -184,7 +185,7 @@ function renderT(){
   $('#list').innerHTML=rows.map(r=>{
     const ph=[r.Contact1,r.Contact2,r.Contact3].filter(Boolean),m=missing(r),mob=ph.find(p=>/^[6-9]\d{9}$/.test(p));
     const l=[r.Delivery&&'Delivery: '+r.Delivery,r.RatePerKg&&'₹'+r.RatePerKg+'/kg',r.MinCharge&&'Min ₹'+r.MinCharge].filter(Boolean).join(' · ');
-    return '<div class="card"><div class="top"><b>'+esc(r.Transport)+'</b>'+(r.Priority?'<span class="tag">'+esc(r.Priority)+'</span>':'')+(loaded&&D.can.edit?'<button class="ed" data-e="'+esc(r.ID)+'">Edit</button>':'')+'</div>'+
+    return '<div class="card"><div class="top"><b>'+esc(r.Transport)+'</b>'+(r.Priority?'<span class="tag">'+esc(r.Priority)+'</span>':'')+(mine(r)?'<button class="ed" data-e="'+esc(r.ID)+'">Edit</button>':'')+'</div>'+
     (r.Location?'<div class="meta">📍 '+esc(r.Location)+'</div>':'')+(r.Coverage?'<div class="meta"><strong>'+esc(r.Coverage)+'</strong></div>':'')+(l?'<div class="meta">'+esc(l)+'</div>':'')+(r.GSTIN?'<div class="meta">GSTIN/ID: '+esc(r.GSTIN)+'</div>':'')+(r.Note?'<div class="meta">'+esc(r.Note)+'</div>':'')+
     (m.length?'<div class="miss">Baki: '+esc(m.join(', '))+'</div>':'')+
     '<div class="act">'+(n[r.ID]?'<button class="ed" data-c="'+esc(r.ID)+'">'+n[r.ID]+' customer</button>':'')+ph.map(p=>tel(p)).join('')+wa(mob)+map(r)+'</div>'+by(r)+'</div>'}).join('')
@@ -197,7 +198,7 @@ function shownC(){
 }
 const OLD='State mate script nu navu version Deploy karvanu baki che.';
 function renderC(){
-  const all=custs(),rows=shownC(),ed=loaded&&D.can.edit;
+  const all=custs(),rows=shownC();
   $('#cnt').textContent=rows.length+' / '+all.length+' customer';
   if(loaded&&!D.cust){$('#list').innerHTML='<div class="empty">Customer mate script nu navu version Deploy karvanu baki che.</div>';return}
   if(!all.length){$('#list').innerHTML='<div class="empty">Haju koi customer nathi.'+(boss()?'<br>Excel mathi badha ek sathe lavi shakay.<br><button class="btn" data-i>Excel mathi umero</button>':'')+'</div>';return}
@@ -205,9 +206,9 @@ function renderC(){
     return '<div class="tr"><div class="top"><b>🚚 '+esc(tName(t))+'</b><span class="tag">'+l+'</span></div><div class="act">'+(p[0]?tel(p[0]):'')+wa(p.find(x=>/^[6-9]\d{9}$/.test(x)))+map(t)+'</div></div>'};
   const bulk=boss()&&F==='miss'&&words().length&&rows.length>1;
   $('#list').innerHTML=(loaded&&!(D.v>=4)?'<div class="miss" style="margin:0 0 12px">'+OLD+'</div>':'')+(bulk?'<div class="card"><label for="bk" style="margin-top:0">Aa '+rows.length+' customer ne ek j transport aapo</label><select class="in" id="bk">'+tOpts('','Transport pasand karo')+'</select></div>':'')+
-    rows.slice(0,LIM).map(c=>'<div class="card"><div class="top"><b>'+esc(c.Customer)+'</b>'+(ed?'<button class="ed" data-ce="'+esc(c.ID)+'">Edit</button>':'')+'</div>'+
+    rows.slice(0,LIM).map(c=>'<div class="card"><div class="top"><b>'+esc(c.Customer)+'</b>'+(mine(c)?'<button class="ed" data-ce="'+esc(c.ID)+'">Edit</button>':'')+'</div>'+
       (place(c)?'<div class="meta">📍 '+esc(place(c))+'</div>':'')+(c.Mobile?'<div class="meta">Mobile: <a class="ln" href="tel:'+esc(c.Mobile)+'">'+esc(c.Mobile)+'</a></div>':'')+(c.Note?'<div class="meta">'+esc(c.Note)+'</div>':'')+
-      (tById(c.Transport1)?line(c.Transport1,'Main'):ed?'<select class="in one" data-one="'+esc(c.ID)+'" aria-label="'+esc(c.Customer)+' nu transport">'+tOpts('','⚠ Transport pasand karo')+'</select>':'<div class="miss">Transport nakki nathi</div>')+line(c.Transport2,'Backup')+by(c)+'</div>').join('')+
+      (tById(c.Transport1)?line(c.Transport1,'Main'):mine(c)?'<select class="in one" data-one="'+esc(c.ID)+'" aria-label="'+esc(c.Customer)+' nu transport">'+tOpts('','⚠ Transport pasand karo')+'</select>':'<div class="miss">Transport nakki nathi</div>')+line(c.Transport2,'Backup')+by(c)+'</div>').join('')+
     (rows.length>LIM?'<button class="btn red" id="more" style="color:var(--text)">Vadhu batavo ('+(rows.length-LIM)+' baki)</button>':'')||'<div class="empty">'+($('#q').value.trim()?'"'+esc($('#q').value.trim())+'" mate koi customer nathi.':'Ahi koi customer nathi.')+'</div>';
 }
 function setView(v,t){V=v;CT=t||'';F='all';LIM=60;$('#q').value='';ls('ne_transport_tab',v);render();scrollTo(0,0)}
@@ -283,7 +284,7 @@ const say=(k,r)=>[r[KIND[k].name],r[KIND[k].place],r[KIND[k].ph[0]]].filter(Bool
 function dupOk(k,row,old){
   const K=KIND[k],a=face(k,row),o=old&&old.ID?face(k,old):null,nm=!o||o.n!==a.n||o.p!==a.p,ph=!o||a.ph.some(x=>!o.ph.includes(x));if(!nm&&!ph)return true;
   const all=(k==='t'?D.rows:custs()).filter(r=>r.ID!==row.ID).map(r=>face(k,r)),h=nm&&all.find(b=>hard(a,b));
-  if(h){$('#m').textContent='"'+say(k,h.r)+'" pehlethi che. Navu na banavo, ene Edit karo.'+(a.p&&h.p?'':' Biji branch hoy to banne ma '+K.place.toLowerCase()+' lakho.');return false}
+  if(h){$('#m').textContent='"'+say(k,h.r)+'" pehlethi che. Navu na banavo, '+(mine(h.r)?'ene Edit karo.':'e '+(h.r.CreatedBy||'Admin')+' nu record che, badlav mate emne ke Admin ne kaho.')+(a.p&&h.p?'':' Biji branch hoy to banne ma '+K.place.toLowerCase()+' lakho.');return false}
   const s=all.map(b=>[b,soft(k,a,b)]).filter(([,w])=>w&&(nm||w==='number same'));
   return !s.length||confirm('Aavu record pehlethi che:\n\n'+s.slice(0,5).map(([b,w])=>'• '+say(k,b.r)+' ('+w+')').join('\n')+(s.length>5?'\n… ane bija '+(s.length-5):'')+'\n\nAa alag j che? OK = save karo, Cancel = pachha jao');
 }
