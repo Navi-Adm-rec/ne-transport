@@ -76,7 +76,7 @@ label{display:block;font-size:14px;font-weight:500;margin:12px 0 6px}
 .mi{display:block;width:100%;min-height:48px;margin-top:10px;border:1px solid var(--line);border-radius:8px;background:var(--ctl);font-weight:500;text-align:left;padding:0 14px}.mr+.mi{margin-top:18px}.mi.red{color:var(--del)}#sheet.sm{max-width:380px}.us{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 #bRef:disabled{opacity:1;cursor:progress}#bRef:disabled svg{animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
 #cut{padding:24px;text-align:center;opacity:0;animation:cut 0s 8s forwards}@keyframes cut{to{opacity:1}}
-.tag.cr{color:var(--blue)}.ks{margin-top:4px}.ks button{flex:1}
+.tag.cr{color:var(--blue)}.ks{margin-top:4px}.ks button{flex:1;min-width:0;padding:0 4px;white-space:nowrap}@media(max-width:350px){.ks button{font-size:12px;padding:0 2px}}
 .pcs>:first-child{grid-column:1/-1}@media(min-width:600px){.pcs{grid-template-columns:140px 1fr 1fr}.pcs>:first-child{grid-column:auto}}.pm{font-size:14px;color:var(--muted)}.pm:not(:empty){margin-top:8px}.pm .ed{margin:2px 4px 2px 0;color:var(--text)}
 .one{margin-top:12px}.ln{color:var(--blue);text-decoration:none}.act .ed{padding:9px 12px}
 .tb{overflow:auto;border:1px solid var(--line);border-radius:6px}.tb table{border-collapse:collapse;font-size:13px}.tb th,.tb td{padding:6px;text-align:left;white-space:nowrap;max-width:200px;overflow:hidden;text-overflow:ellipsis;border-bottom:1px solid var(--line)}.tb .in{padding:7px;min-width:135px;font-size:14px}
@@ -119,7 +119,11 @@ let TOKEN=null;
 let D=ls('ne_transport')||{rows:[],can:{}}, V=['c','p'].includes(ls('ne_transport_tab'))?ls('ne_transport_tab'):'t', F='all', CT='', LIM=60, DUP=new Set(), loaded=false, tt;
 function logout(m){TOKEN=null;D={rows:[],can:{}};loaded=false;try{localStorage.removeItem('ne_transport_token');localStorage.removeItem('ne_transport')}catch(e){} close_();$('#app').classList.add('hide');$('#login').classList.remove('hide');$('#lm').textContent=m||''}
 const MISS={Location:'location',MapsLink:'Maps link',Coverage:'coverage',Delivery:'door/godown',RatePerKg:'rate',MinCharge:'min. charge',GSTIN:'GSTIN/ID',Priority:'main/backup'};
-const isC=r=>!!r&&r.Type==='Courier';
+// Transport tab na 3 prakar. no = kayo number male (LR / Tracking), ahi badlo etle badhe badlay
+const KD={'':{n:'Transport',i:'🚚',no:'LR',f:'tr'},Travels:{n:'Travels',i:'🚌',no:'LR',f:'trav'},Courier:{n:'Courier',i:'✉️',no:'Tracking',f:'cour'}};
+const kd=r=>r&&KD[r.Type]?r.Type:'',kinds=()=>D.v>=17?['','Travels','Courier']:['','Courier'],kF=()=>Object.keys(KD).find(k=>KD[k].f===F);   // kF = khulla filter no prakar
+const kTag=k=>k?'<span class="tag cr">'+KD[k].n+'</span>':'',kChips=chip=>D.v>=15?kinds().map(k=>chip(KD[k].f,KD[k].n)).join(''):'';
+const isC=r=>kd(r)==='Courier';
 const missing=r=>isC(r)?[]:Object.keys(MISS).filter(k=>!r[k]).map(k=>MISS[k]).concat(covRead(r.Coverage).some(noSt)?['city no state']:[]);
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.remove('hide');clearTimeout(tt);tt=setTimeout(()=>e.classList.add('hide'),2800)}
 async function api(action,b){
@@ -171,8 +175,8 @@ function menuM(r,back){
   const g=$('#geo'),set=()=>{g.href=porterUrl(r.ID,$('#mt').value)};set();$('#mt').oninput=set;
 }
 const tName=r=>r.Transport+(D.rows.some(z=>z!==r&&z.Transport===r.Transport)&&r.Location?' ('+r.Location+')':'');
-const tOpts=(sel,first,kind)=>{const a=D.rows.filter(r=>!isC(r)),c=D.rows.filter(isC),h='<option value="">'+first+'</option>';
-  return kind?h+tOpt(kind==='Courier'?c:a,sel):!c.length?h+tOpt(a,sel):h+'<optgroup label="Transport">'+tOpt(a,sel)+'</optgroup><optgroup label="Courier">'+tOpt(c,sel)+'</optgroup>'};
+const tOpts=(sel,first,kind)=>{const g=k=>D.rows.filter(r=>kd(r)===k),u=Object.keys(KD).filter(k=>g(k).length),h='<option value="">'+first+'</option>';
+  return kind!==undefined?h+tOpt(g(kind),sel):u.length<2?h+tOpt(D.rows,sel):h+u.map(k=>'<optgroup label="'+KD[k].n+'">'+tOpt(g(k),sel)+'</optgroup>').join('')};
 const tOpt=(rows,sel)=>[...rows].sort((a,b)=>a.Transport.localeCompare(b.Transport)).map(r=>'<option value="'+esc(r.ID)+'"'+(r.ID===sel?' selected':'')+'>'+esc(tName(r))+'</option>').join('');
 const when=t=>{const d=new Date(t);return isNaN(d)?'':d.toLocaleString('en-IN',{day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit'})};
 // Sheet ma "Ramesh (Sales)" lakhay che, website par fakt naam. Sheet nu lakhan na badalvu: juna record no malik enathi olkhay che.
@@ -189,28 +193,29 @@ function render(){
   document.querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===V));
   const c=V==='c',P=V==='p',chip=(f,l)=>'<button class="chip'+(F===f?' on':'')+'" data-f="'+f+'">'+l+'</button>';
   $('#q').placeholder=P?(D.v>=15?'Party, courier, sakha, invoice, LR':'Party, transport, invoice, LR'):c?(D.v>=16?'Customer, city, pincode ke transport':'Customer, city, state ke transport'):'City, state, naam ke number shodho';
-  $('#chips').innerHTML=P?chip('all','Badha')+chip('lr','LR baki '+parcels().filter(p=>!p.LRNo&&!pC(p)).length)+(D.v>=15?chip('trk','Tracking baki '+parcels().filter(p=>!p.LRNo&&pC(p)).length)+chip('tr','Transport')+chip('cour','Courier'):''):c?(CT&&tById(CT)?'<button class="chip on" data-x>'+esc(tById(CT).Transport)+' ✕</button>':'')+chip('all','Badha')+chip('miss','Transport baki')+(noMob().length?chip('nomob','Vigat baki '+noMob().length):'')+(boss()&&D.cust?'<button class="chip" data-i>Excel mathi umero</button>':'')
-    :chip('all','Badha')+(D.v>=15?chip('tr','Transport')+chip('cour','Courier'):'')+chip('main','Main')+chip('miss','Vigat baki');
+  $('#chips').innerHTML=P?chip('all','Badha')+chip('lr','LR baki '+parcels().filter(p=>!p.LRNo&&!pC(p)).length)+(D.v>=15?chip('trk','Tracking baki '+parcels().filter(p=>!p.LRNo&&pC(p)).length):'')+kChips(chip):c?(CT&&tById(CT)?'<button class="chip on" data-x>'+esc(tById(CT).Transport)+' ✕</button>':'')+chip('all','Badha')+chip('miss','Transport baki')+(noMob().length?chip('nomob','Vigat baki '+noMob().length):'')+(boss()&&D.cust?'<button class="chip" data-i>Excel mathi umero</button>':'')
+    :chip('all','Badha')+kChips(chip)+chip('main','Main')+chip('miss','Vigat baki');
   if(loaded&&D.can.admin)$('#chips').insertAdjacentHTML('beforeend','<button class="chip" data-tr>Delete thayela</button>');
   DUP=P?new Set():dups(V);if(DUP.size)$('#chips').insertAdjacentHTML('beforeend',chip('dup','⚠ Duplicate '+DUP.size));else if(F==='dup'){F='all';return render()}
-  $('#bAdd').textContent=P?'＋ New Parcel':c?'＋ New Customer':F==='cour'?'＋ New Courier':'＋ New Transport';
+  $('#bAdd').textContent=P?'＋ New Parcel':c?'＋ New Customer':'＋ New '+KD[kF()||''].n;
   $('#bAdd').classList.toggle('hide',!(loaded&&(P?D.can.parcel&&D.parcels:D.can.edit&&(!c||D.cust))));
   P?renderP():c?renderC():renderT();
 }
 function renderT(){
   const q=words(),n={};custs().forEach(c=>new Set([c.Transport1,c.Transport2]).forEach(t=>{if(t)n[t]=(n[t]||0)+1}));
-  const rows=D.rows.filter(r=>(F==='all'||(F==='main'?r.Priority==='Main':F==='tr'?!isC(r):F==='cour'?isC(r):F==='dup'?DUP.has(r.ID):missing(r).length))&&hit(q,[r.Transport,isC(r)?'courier':'',r.Location,r.Coverage,covText(covRead(r.Coverage)),r.Contact1,r.Contact2,r.Contact3,r.Note]))
+  const rows=D.rows.filter(r=>(F==='all'||(F==='main'?r.Priority==='Main':kF()!==undefined?kd(r)===kF():F==='dup'?DUP.has(r.ID):missing(r).length))&&hit(q,[r.Transport,kd(r),r.Location,r.Coverage,covText(covRead(r.Coverage)),r.Contact1,r.Contact2,r.Contact3,r.Note]))
     .sort((a,b)=>(b.Priority==='Main')-(a.Priority==='Main')||a.Transport.localeCompare(b.Transport));
-  $('#cnt').textContent=rows.length+' / '+D.rows.length+(D.rows.some(isC)?' transport / courier':' transporter');
+  $('#cnt').textContent=rows.length+' / '+D.rows.length+(D.rows.some(kd)?' company':' transporter');
   $('#list').innerHTML=rows.map(r=>{
     const ph=[r.Contact1,r.Contact2,r.Contact3].filter(Boolean),m=missing(r),mob=ph.find(p=>/^[6-9]\d{9}$/.test(p));
     const l=[r.Delivery&&'Delivery: '+r.Delivery,r.RatePerKg&&'₹'+r.RatePerKg+'/kg',r.MinCharge&&'Min ₹'+r.MinCharge].filter(Boolean).join(' · ');
-    return '<div class="card"><div class="top"><b>'+esc(r.Transport)+'</b>'+(isC(r)?'<span class="tag cr">Courier</span>':'')+(r.Priority?'<span class="tag">'+esc(r.Priority)+'</span>':'')+(mine(r)?'<button class="ed" data-e="'+esc(r.ID)+'">Edit</button>':'')+'</div>'+
+    return '<div class="card"><div class="top"><b>'+esc(r.Transport)+'</b>'+kTag(kd(r))+(r.Priority?'<span class="tag">'+esc(r.Priority)+'</span>':'')+(mine(r)?'<button class="ed" data-e="'+esc(r.ID)+'">Edit</button>':'')+'</div>'+
     (r.Location?'<div class="meta">📍 '+esc(r.Location)+'</div>':'')+covShow(r)+(l?'<div class="meta">'+esc(l)+'</div>':'')+(r.GSTIN?'<div class="meta">GSTIN/ID: '+esc(r.GSTIN)+'</div>':'')+(r.Note?'<div class="meta">'+esc(r.Note)+'</div>':'')+
     (m.length?'<div class="miss">Baki: '+esc(m.join(', '))+'</div>':'')+
     '<div class="act">'+(n[r.ID]?'<button class="ed" data-c="'+esc(r.ID)+'">'+n[r.ID]+' customer</button>':'')+ph.map(p=>tel(p)).join('')+wa(mob)+map(r)+'</div>'+by(r)+'</div>'}).join('')
     ||'<div class="empty">'+(q.length?'"'+esc($('#q').value.trim())+'" mate koi transporter nathi.':'Ahi koi entry nathi.')+'</div>';
   if(F==='cour'&&!q.length)$('#list').insertAdjacentHTML('afterbegin',stdBtn());
+  if(F==='trav'&&!q.length)$('#list').insertAdjacentHTML('afterbegin',trvBtn());
 }
 function shownC(){
   const w=words(),nm=id=>{const t=tById(id);return t?t.Transport:''};
@@ -224,7 +229,7 @@ function renderC(){
   if(loaded&&!D.cust){$('#list').innerHTML='<div class="empty">Customer mate script nu navu version Deploy karvanu baki che.</div>';return}
   if(!all.length){$('#list').innerHTML='<div class="empty">Haju koi customer nathi.'+(boss()?'<br>Excel mathi badha ek sathe lavi shakay.<br><button class="btn" data-i>Excel mathi umero</button>':'')+'</div>';return}
   const line=(id,l)=>{const t=tById(id);if(!t)return '';const p=[t.Contact1,t.Contact2,t.Contact3].filter(Boolean);
-    return '<div class="tr"><div class="top"><b>'+(isC(t)?'✉️ ':'🚚 ')+esc(tName(t))+'</b>'+(isC(t)?'<span class="tag cr">Courier</span>':'')+'<span class="tag">'+l+'</span></div><div class="act">'+(p[0]?tel(p[0]):'')+wa(p.find(x=>/^[6-9]\d{9}$/.test(x)))+map(t)+'</div></div>'};
+    return '<div class="tr"><div class="top"><b>'+KD[kd(t)].i+' '+esc(tName(t))+'</b>'+kTag(kd(t))+'<span class="tag">'+l+'</span></div><div class="act">'+(p[0]?tel(p[0]):'')+wa(p.find(x=>/^[6-9]\d{9}$/.test(x)))+map(t)+'</div></div>'};
   const bulk=boss()&&F==='miss'&&words().length&&rows.length>1;
   $('#list').innerHTML=(loaded&&!(D.v>=4)?'<div class="miss" style="margin:0 0 12px">'+OLD+'</div>':'')+(bulk?'<div class="card"><label for="bk" style="margin-top:0">Aa '+rows.length+' customer ne ek j transport aapo</label><select class="in" id="bk">'+tOpts('','Transport pasand karo')+'</select></div>':'')+
     rows.slice(0,LIM).map(c=>'<div class="card"><div class="top"><b>'+esc(c.Customer)+'</b>'+(mine(c)?'<button class="ed" data-ce="'+esc(c.ID)+'">Edit</button>':'')+'</div>'+
@@ -317,21 +322,27 @@ const stdBtn=()=>{const l=stdLeft();return D.v>=15&&loaded&&D.can.edit&&l.length
 async function addStd(b){const l=stdLeft();let i=0;b.disabled=true;BUSY=true;
   try{for(const n of l){b.textContent='Umeray che… '+(++i)+' / '+l.length;const o=await api('save',{row:{Transport:n,Type:'Courier'}});D.rows=D.rows.filter(z=>z.ID!==o.ID).concat(o)}toast(l.length+' courier company umerai ✓')}
   catch(e){toast(e.message)}finally{BUSY=false}}
-// Transport / Courier: be button, pasandgi #fType ma rahe (khali = transport)
-const kindSeg=c=>'<div class="seg ks" role="group" aria-label="Transport ke Courier"><button type="button" data-k="" aria-pressed="'+!c+'">🚚 Transport</button><button type="button" data-k="Courier" aria-pressed="'+!!c+'">✉️ Courier</button></div><input type="hidden" class="in" id="fType" value="'+(c?'Courier':'')+'">';
-function kindInit(fn,n){const set=v=>{const clean=n&&snap()===BASE;$('#fType').value=v;$('.ks').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===v));fn(v==='Courier');if(clean)BASE=snap()};
-  $('.ks').querySelectorAll('button').forEach(b=>b.onclick=()=>{if($('#fType').value!==b.dataset.k)set(b.dataset.k)});fn($('#fType').value==='Courier');return set}
+// Pehla Transport tarike lakhayeli company jena naam ma TRAVELS che: ek click ma Travels karo
+const trvOld=()=>D.rows.filter(r=>!kd(r)&&/TRAVEL/i.test(r.Transport)&&mine(r));
+const trvBtn=()=>{const l=trvOld();return D.v>=17&&loaded&&l.length?'<div class="miss">Transport tarike lakheli che: '+esc(l.map(r=>r.Transport).join(', '))+'<br><button type="button" class="ed" data-trv>Aa '+l.length+' ne Travels karo</button></div>':''};
+async function setTrv(b){const l=trvOld();let i=0;b.disabled=true;BUSY=true;
+  try{for(const r of l){b.textContent='Badlay che… '+(++i)+' / '+l.length;const o=await api('save',{row:{...r,Type:'Travels'}});D.rows=D.rows.filter(z=>z.ID!==o.ID).concat(o)}toast(l.length+' company Travels ma aavi ✓')}
+  catch(e){toast(e.message)}finally{BUSY=false}}
+// Transport / Travels / Courier: button, pasandgi #fType ma rahe (khali = transport)
+const kindSeg=c=>'<div class="seg ks" role="group" aria-label="Prakar">'+kinds().map(k=>'<button type="button" data-k="'+k+'" aria-pressed="'+(k===c)+'">'+KD[k].i+' '+KD[k].n+'</button>').join('')+'</div><input type="hidden" class="in" id="fType" value="'+c+'">';
+function kindInit(fn,n){const set=v=>{const clean=n&&snap()===BASE;$('#fType').value=v;$('.ks').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===v));fn(v);if(clean)BASE=snap()};
+  $('.ks').querySelectorAll('button').forEach(b=>b.onclick=()=>{if($('#fType').value!==b.dataset.k)set(b.dataset.k)});fn($('#fType').value);return set}
 function form(r,kind){
   const n=!r,K=D.v>=15;r=r||{Type:kind||''};
   const f=(k,l,x)=>inp(r,k,l,x);
   const s=(k,l,o)=>'<div><label for="f'+k+'">'+l+'</label><select class="in" id="f'+k+'"><option value="">Nakki nathi</option>'+o.map(v=>'<option'+(v===r[k]?' selected':'')+'>'+v+'</option>').join('')+'</select></div>';
-  open_(n?(isC(r)?'New Courier':'New Transport'):'Edit','<form id="fm">'+(K?kindSeg(isC(r)):'')+
+  open_(n?'New '+KD[kd(r)].n:'Edit','<form id="fm">'+(K?kindSeg(kd(r)):'')+
     f('Transport','Transport nu naam *','maxlength="80" required')+f('Location','Location (booking office)','maxlength="120"')+
     f('Contact1','Contact 1 *','type="tel" required')+'<div class="two">'+f('Contact2','Contact 2','type="tel"')+f('Contact3','Contact 3','type="tel"')+'</div>'+
     f('MapsLink','Google Maps link','type="url" placeholder="https://"')+covBox(r)+
     '<div class="two">'+s('Delivery','Door / Godown',['Door','Godown','Both'])+s('Priority','Main / Backup',['Main','Backup'])+f('RatePerKg','Rate per kg (₹)','inputmode="decimal"')+f('MinCharge','Min. charge (₹)','inputmode="decimal"')+'</div>'+
     f('GSTIN','GSTIN / Transporter ID','maxlength="15"')+f('Note','Note','maxlength="300"')+tail(n));
-  if(K)kindInit(k=>{$('label[for=fTransport]').textContent=(k?'Courier company':'Transport')+' nu naam *';$('label[for=fContact1]').textContent=k?'Contact 1 (hoy to)':'Contact 1 *';$('#fContact1').required=!k;if(n)$('#sheet h2').textContent=k?'New Courier':'New Transport'},n);
+  if(K)kindInit(v=>{const k=v==='Courier';$('label[for=fTransport]').textContent=(v?KD[v].n+' company':'Transport')+' nu naam *';$('label[for=fContact1]').textContent=k?'Contact 1 (hoy to)':'Contact 1 *';$('#fContact1').required=!k;if(n)$('#sheet h2').textContent='New '+KD[v].n},n);
   const cov=covInit(r);
   $('#fm').onsubmit=e=>{e.preventDefault();if(!cov())return;const row=vals(r);delete row.v;delete row.s;if(!dupOk('t',row,r))return;
     run($('#sv'),async()=>{const o=await api('save',{row});D.rows=D.rows.filter(z=>z.ID!==o.ID).concat(o);toast('Sheet ma save thayu ✓')})};
@@ -378,24 +389,24 @@ const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4)
 const day=s=>{const d=new Date(s+'T00:00:00');return isNaN(d)?s:d.toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})};
 const ago=s=>Math.round((new Date(today())-new Date(s))/864e5);
 const pT=p=>{const t=tById(p.TransportID);return t&&t.Transport===p.Transport?tName(t):p.Transport};
-const pC=p=>{const t=tById(p.TransportID);return t?isC(t):p.Type==='Courier'};   // courier che?
-const noN=c=>c?'Tracking':'LR';
+const kP=p=>kd(tById(p.TransportID)||p),pC=p=>kP(p)==='Courier';   // parcel no prakar
+const noN=k=>KD[k].no;
 const cLab=c=>c.Customer+(c.City?' ('+c.City+')':'');
 const nk=v=>String(v||'').toUpperCase().replace(/\s/g,'');
 function renderP(){
   if(loaded&&!D.parcels){$('#cnt').textContent='';$('#list').innerHTML='<div class="empty">Parcel mate script nu navu version Deploy karvanu baki che.</div>';return}
-  const w=words(),all=parcels(),rows=all.filter(p=>(F==='all'||(F==='lr'?!p.LRNo&&!pC(p):F==='trk'?!p.LRNo&&pC(p):F==='cour'?pC(p):!pC(p)))&&hit(w,[p.Customer,p.City,pT(p),pC(p)?'courier '+(p.Branch||''):'',p.Goods,p.InvoiceNo,p.LRNo,p.Note,day(p.Date)])).sort((a,b)=>b.Date.localeCompare(a.Date)||b.ID.localeCompare(a.ID,'en',{numeric:true}));
+  const w=words(),all=parcels(),rows=all.filter(p=>(F==='all'||(F==='lr'?!p.LRNo&&!pC(p):F==='trk'?!p.LRNo&&pC(p):kP(p)===kF()))&&hit(w,[p.Customer,p.City,pT(p),kP(p),pC(p)?p.Branch:'',p.Goods,p.InvoiceNo,p.LRNo,p.Note,day(p.Date)])).sort((a,b)=>b.Date.localeCompare(a.Date)||b.ID.localeCompare(a.ID,'en',{numeric:true}));
   const more=(D.pn||0)>all.length;
   $('#cnt').textContent=rows.length+' / '+Math.max(D.pn||0,all.length)+' parcel';
-  $('#list').innerHTML=(rows.slice(0,LIM).map(p=>{const t=tById(p.TransportID),n=ago(p.Date),c=pC(p),N=noN(c);
+  $('#list').innerHTML=(rows.slice(0,LIM).map(p=>{const t=tById(p.TransportID),n=ago(p.Date),k=kP(p),c=pC(p),N=noN(k);
     return '<div class="card"><div class="top"><b>'+esc(p.Customer)+'</b>'+(mineP(p)?'<button class="ed" data-pe="'+esc(p.ID)+'">Edit</button>':'')+'</div>'+
     '<div class="meta">📅 '+esc(day(p.Date))+(p.City?' · 📍 '+esc(p.City):'')+'</div>'+
     (p.Goods||p.Packages?'<div class="meta">📦 '+[p.Goods&&'<strong>'+esc(p.Goods)+'</strong>',p.Packages&&esc(p.Packages)+' nag'].filter(Boolean).join(' · ')+'</div>':'')+
-    '<div class="meta">'+(c?'✉️ ':'🚚 ')+'<strong>'+esc(pT(p))+'</strong>'+(c?' <span class="tag cr">Courier</span>':'')+'</div>'+(c&&p.Branch?'<div class="meta">🏢 Sakha: <strong>'+esc(p.Branch)+'</strong></div>':'')+
+    '<div class="meta">'+KD[k].i+' <strong>'+esc(pT(p))+'</strong> '+kTag(k)+'</div>'+(c&&p.Branch?'<div class="meta">🏢 Sakha: <strong>'+esc(p.Branch)+'</strong></div>':'')+
     '<div class="two nos"><div><small>Invoice number</small><b>'+esc(p.InvoiceNo)+'</b></div><div><small>'+N+' number</small><b'+(p.LRNo?'>'+esc(p.LRNo):' class="no">Baki'+(n>0?', '+n+' divas thi':''))+'</b></div></div>'+
     (p.Note?'<div class="meta">'+esc(p.Note)+'</div>':'')+
-    '<div class="act">'+(loaded&&p.lr&&(!p.LRNo||!mineP(p))?'<button class="ed" data-lr="'+esc(p.ID)+'">'+N+(p.LRNo?' sudharo':' number lakho')+'</button>':'')+(!p.LRNo&&t&&t.Contact1?tel(t.Contact1,(c?'Courier':'Transport')+' ne call'):'')+'</div>'+by(p)+'</div>'}).join('')
-    ||'<div class="empty">'+(w.length?'"'+esc($('#q').value.trim())+'" mate koi parcel nathi.':F==='lr'?'Koi LR baki nathi ✓':F==='trk'?'Koi tracking number baki nathi ✓':F==='cour'?'Haju koi courier parcel nathi.':'Haju koi parcel lakhelu nathi.')+'</div>')+
+    '<div class="act">'+(loaded&&p.lr&&(!p.LRNo||!mineP(p))?'<button class="ed" data-lr="'+esc(p.ID)+'">'+N+(p.LRNo?' sudharo':' number lakho')+'</button>':'')+(!p.LRNo&&t&&t.Contact1?tel(t.Contact1,KD[k].n+' ne call'):'')+'</div>'+by(p)+'</div>'}).join('')
+    ||'<div class="empty">'+(w.length?'"'+esc($('#q').value.trim())+'" mate koi parcel nathi.':F==='lr'?'Koi LR baki nathi ✓':F==='trk'?'Koi tracking number baki nathi ✓':F==='cour'||F==='trav'?'Haju koi '+KD[kF()].n.toLowerCase()+' parcel nathi.':'Haju koi parcel lakhelu nathi.')+'</div>')+
     (rows.length>LIM?'<button class="btn red" id="more" style="color:var(--text)">Vadhu batavo ('+(rows.length-LIM)+' baki)</button>':'')+
     (more?'<button class="btn red" data-old style="color:var(--text)">Juna '+(D.pn-all.length)+' parcel ma pan juo</button>':'');
 }
@@ -403,15 +414,15 @@ async function older(b){b.disabled=true;try{D.parcels=await api('pall');D.pn=D.p
 const putP=o=>{const had=parcels().some(z=>z.ID===o.ID);D.parcels=parcels().filter(z=>z.ID!==o.ID).concat(o);if(!had)D.pn=(D.pn||0)+1};
 function askNo(row,id){   // e j invoice athva LR biji entry ma hoy to puchhe
   const o=parcels().filter(p=>p.ID!==id),a=row.InvoiceNo?o.filter(p=>nk(p.InvoiceNo)===nk(row.InvoiceNo)):[],l=row.LRNo?o.filter(p=>p.TransportID===row.TransportID&&nk(p.LRNo)===nk(row.LRNo)):[];
-  const f=(t,x)=>x.length?t+' pehlethi lakhelo che:\n'+x.slice(0,3).map(p=>'• '+p.Customer+', '+pT(p)+', '+day(p.Date)).join('\n')+'\n\n':'',m=f('Invoice '+row.InvoiceNo,a)+f(noN(isC(tById(row.TransportID)))+' '+row.LRNo,l);
+  const f=(t,x)=>x.length?t+' pehlethi lakhelo che:\n'+x.slice(0,3).map(p=>'• '+p.Customer+', '+pT(p)+', '+day(p.Date)).join('\n')+'\n\n':'',m=f('Invoice '+row.InvoiceNo,a)+f(noN(kd(tById(row.TransportID)))+' '+row.LRNo,l);
   return !m||confirm(m+'Toy save karvu che?');
 }
 function formP(p,kind){
   const K=D.v>=15;
   const n=!p;p=p||{Date:today()};
   const lab=p.Customer?cLab(p):'',gone=p.TransportID&&!tById(p.TransportID);
-  const opts=c=>tOpts(p.TransportID,'Pasand karo',K?(c?'Courier':'Transport'):'')+(gone&&(!K||c===pC(p))?'<option value="'+esc(p.TransportID)+'" selected>'+esc(p.Transport)+' (delete thayelu)</option>':'');
-  const cr=n?kind==='Courier':pC(p);
+  const opts=c=>tOpts(p.TransportID,'Pasand karo',K?c:undefined)+(gone&&(!K||c===kP(p))?'<option value="'+esc(p.TransportID)+'" selected>'+esc(p.Transport)+' (delete thayelu)</option>':'');
+  const cr=n?kind||'':kP(p);
   open_(n?'New Parcel':'Parcel edit','<form id="fm">'+(K?kindSeg(cr):'')+
     '<div><label for="fParty">Party *</label><input class="in" id="fParty" value="'+esc(lab)+'" list="pts" maxlength="160" autocomplete="off" placeholder="Naam lakho, list mathi pasand karo" required></div><datalist id="pts">'+[...custs()].sort((a,b)=>a.Customer.localeCompare(b.Customer)).map(c=>'<option value="'+esc(cLab(c))+'">').join('')+'</datalist>'+
     '<div><label for="fTransportID">Transport *</label><select class="in" id="fTransportID" required>'+opts(cr)+'</select></div><div id="nc"></div>'+(K?'<div id="br">'+inp(p,'Branch','Kai sakha ma nakhyu *','maxlength="60" list="brl" autocomplete="off" placeholder="Sakha nu naam"')+'<datalist id="brl"></datalist></div>':'')+
@@ -421,17 +432,17 @@ function formP(p,kind){
     inp(p,'Note','Note','maxlength="300"')+
     '<div class="msg" id="m" role="alert"></div><button class="btn" id="sv">Save</button>'+(n?'':'<button type="button" class="btn red" id="dl">Delete</button>')+'</form>');
   const find=v=>{const u=v.trim().toUpperCase(),a=custs().filter(c=>cLab(c).toUpperCase()===u);if(a.length)return a;return custs().filter(c=>dk(c.Customer)===dk(u))};
-  let auto='',by='';const T=$('#fTransportID'),isCr=()=>K?$('#fType').value==='Courier':false;
+  let auto='',by='';const T=$('#fTransportID'),kNow=()=>K?$('#fType').value:'';
   const brOf=()=>[...new Set(parcels().filter(z=>z.Branch&&z.TransportID===T.value).map(z=>z.Branch))].sort();   // aa company ma pehla vaprayeli sakha
   const brs=()=>{if(K)$('#brl').innerHTML=brOf().map(b=>'<option value="'+esc(b)+'">').join('')};T.onchange=brs;
-  const setK=K?kindInit(c=>{$('#br').classList.toggle('hide',!c);$('#fBranch').required=c;const v=T.value;T.innerHTML=opts(c);if([...T.options].some(o=>o.value===v)&&v)T.value=v;
-    $('label[for=fTransportID]').textContent=c?'Courier *':'Transport *';$('label[for=fLRNo]').textContent=noN(c)+' number';
-    const none=c&&!D.rows.some(isC);$('#nc').innerHTML=none?'<div class="miss">Haju koi courier company list ma nathi.'+(D.can.edit?' <button type="button" class="ed" id="addC">＋ New Courier</button>':' Admin ke Sales ne umerva kaho.')+'</div>'+stdBtn():'';brs();const st=$('#nc [data-std]');if(st)st.onclick=async()=>{await addStd(st);render();if($('#nc')===nc0)setK('Courier')};
-    if($('#addC'))$('#addC').onclick=()=>{if(mayClose())form(null,'Courier')}},n):null;
+  const setK=K?kindInit(k=>{const c=k==='Courier';$('#br').classList.toggle('hide',!c);$('#fBranch').required=c;const v=T.value;T.innerHTML=opts(k);if([...T.options].some(o=>o.value===v)&&v)T.value=v;
+    $('label[for=fTransportID]').textContent=KD[k].n+' *';$('label[for=fLRNo]').textContent=noN(k)+' number';
+    const none=k&&!D.rows.some(r=>kd(r)===k);$('#nc').innerHTML=none?'<div class="miss">Haju koi '+KD[k].n.toLowerCase()+' company list ma nathi.'+(D.can.edit?' <button type="button" class="ed" id="addC">＋ New '+KD[k].n+'</button>':' Admin ke Sales ne umerva kaho.')+'</div>'+(c?stdBtn():trvBtn()):'';brs();const st=$('#nc [data-std],#nc [data-trv]');if(st)st.onclick=async()=>{await(c?addStd:setTrv)(st);render();if($('#nc')===nc0)setK(k)};
+    if($('#addC'))$('#addC').onclick=()=>{if(mayClose())form(null,k)}},n):null;
   const nc0=$('#nc');
   if(K)$('.ks').addEventListener('click',()=>{by='user'});
-  $('#fParty').onchange=()=>{$('#m').textContent='';const a=find($('#fParty').value);if(a.length!==1||(T.value&&T.value!==auto))return;const m=tById(a[0].Transport1);if(K&&m&&isC(m)!==isCr()){if(by)return;setK(isC(m)?'Courier':'')}auto=m?m.ID:'';T.value=auto;brs()};   // party nu main transport jaate aave
-  $('#fm').onsubmit=e=>{e.preventDefault();const row=vals(p),v=row.Party.trim();delete row.Party;delete row.Type;const isCrS=isCr();$('#m').textContent='';
+  $('#fParty').onchange=()=>{$('#m').textContent='';const a=find($('#fParty').value);if(a.length!==1||(T.value&&T.value!==auto))return;const m=tById(a[0].Transport1);if(K&&m&&kd(m)!==kNow()){if(by)return;setK(kd(m))}auto=m?m.ID:'';T.value=auto;brs()};   // party nu main transport jaate aave
+  $('#fm').onsubmit=e=>{e.preventDefault();const row=vals(p),v=row.Party.trim();delete row.Party;delete row.Type;const kS=kNow(),isCrS=kS==='Courier';$('#m').textContent='';
     if(K){let b=isCrS?row.Branch.trim():'';if(isCrS&&!b){$('#m').textContent='Courier ni kai sakha ma nakhyu te lakho';return}
       if(b){const l=brOf(),s=l.find(z=>dk(z)===dk(b)&&dk(b)),t=!s&&l.find(z=>typo(dk(z),dk(b)));if(s)b=s;else if(t&&!confirm('"'+b.toUpperCase()+'" navi sakha che? Pehla "'+t+'" lakheli che.\n\nOK = navi sakha, Cancel = pachha jao'))return}
       row.Branch=b}
@@ -441,11 +452,11 @@ function formP(p,kind){
       if(!a.length&&!confirm('"'+v+'" customer list ma nathi. Spelling check karo.\n\nOK = aa j naam thi parcel save karo, Cancel = pachha jao'))return;
       row.CustomerID=a.length?a[0].ID:'';row.Customer=a.length?a[0].Customer:v}
     if((n||nk(row.InvoiceNo)!==nk(p.InvoiceNo)||nk(row.LRNo)!==nk(p.LRNo))&&!askNo(row,p.ID))return;
-    run($('#sv'),async()=>{putP(await api('psave',{row}));toast(row.LRNo.trim()?'Sheet ma save thayu ✓':'Save thayu ✓ '+noN(isCrS)+' number male tyare "'+noN(isCrS)+' baki" ma lakhjo')})};
+    run($('#sv'),async()=>{putP(await api('psave',{row}));toast(row.LRNo.trim()?'Sheet ma save thayu ✓':'Save thayu ✓ '+noN(kS)+' number male tyare "'+noN(kS)+' baki" ma lakhjo')})};
   if($('#dl'))$('#dl').onclick=()=>{if(confirm(p.Customer+' nu parcel (invoice '+p.InvoiceNo+') delete karvu che?'))run($('#dl'),async()=>{await api('pdelete',{id:p.ID,updatedAt:p.UpdatedAt});D.parcels=parcels().filter(z=>z.ID!==p.ID);D.pn=Math.max(0,(D.pn||1)-1);toast('Delete thayu ✓')})};
 }
 function formLR(p){
-  const N=noN(pC(p));
+  const N=noN(kP(p));
   open_(N+' number','<form id="fm"><div class="meta"><strong>'+esc(p.Customer)+'</strong><br>'+esc(pT(p))+(pC(p)&&p.Branch?', '+esc(p.Branch):'')+' · '+esc(day(p.Date))+'<br>'+(p.Goods?esc(p.Goods)+' · ':'')+'Invoice '+esc(p.InvoiceNo)+'</div>'+
     inp(p,'LRNo',N+' number *','maxlength="80" required autocomplete="off"')+'<div class="msg" id="m" role="alert"></div><button class="btn" id="sv">Save</button></form>');
   $('#fLRNo').focus();
@@ -540,13 +551,13 @@ async function assign(ids,t,el){el.disabled=true;
 async function one(id,t,el){const c=custs().find(z=>z.ID===id);if(!c||!t)return;el.disabled=true;
   try{const o=await api('csave',{row:{...c,Transport1:t,Transport2:tById(c.Transport2)&&c.Transport2!==t?c.Transport2:''}});D.cust=custs().map(z=>z.ID===o.ID?o:z);ls('ne_transport',D);toast(c.Customer+': '+tById(t).Transport+' ✓')}catch(e){toast(e.message);if(e.code==='STALE')load()}
   render()}
-$('#list').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if('std' in d){addStd(b).then(render);return}
+$('#list').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if('std' in d||'trv' in d){('std' in d?addStd:setTrv)(b).then(render);return}
   if(d.pe)formP(parcels().find(p=>p.ID===d.pe));else if(d.lr)formLR(parcels().find(p=>p.ID===d.lr));else if('old' in d)older(b);else if(d.m)menuM(tById(d.m));else if(d.e)form(D.rows.find(r=>r.ID===d.e));else if(d.ce)formC(custs().find(c=>c.ID===d.ce));else if(d.c)setView('c',d.c);else if('i' in d)importC();else if(b.id==='more'){LIM+=200;render()}};
 $('#list').onchange=e=>{const t=e.target;if(t.dataset.one)one(t.dataset.one,t.value,t);
   else if(t.id==='bk'&&t.value){const r=shownC();if(confirm(r.length+' customer ne '+tById(t.value).Transport+' aapvu che?'))assign(r.map(c=>c.ID),t.value,t);else t.value=''}};
 $('#chips').onclick=e=>{const b=e.target.closest('button');if(!b)return;if('i' in b.dataset)return importC();if('tr' in b.dataset)return trash();if('x' in b.dataset)CT='';else F=b.dataset.f;LIM=60;render()};
 $('#tabs').onclick=e=>{const b=e.target.closest('[data-v]');if(b)setView(b.dataset.v)};
-$('#q').oninput=()=>{LIM=60;render()};$('#bAdd').onclick=()=>V==='p'?formP(null,F==='cour'||F==='trk'?'Courier':''):V==='c'?formC(null):form(null,F==='cour'?'Courier':'');$('#bRef').onclick=()=>load(true);$('#bHome').onclick=()=>setView('t');$('#bMenu').onclick=menu;$('#back').onclick=tryClose;
+$('#q').oninput=()=>{LIM=60;render()};$('#bAdd').onclick=()=>V==='p'?formP(null,F==='trk'?'Courier':kF()):V==='c'?formC(null):form(null,kF());$('#bRef').onclick=()=>load(true);$('#bHome').onclick=()=>setView('t');$('#bMenu').onclick=menu;$('#back').onclick=tryClose;
 // ---- Menu: theme, solid/pattern, switch user, logout ----
 const look=()=>ls('ne_transport_look')==='solid'?'solid':'pattern';
 function setLook(v,save){$('#pat').media=v==='solid'?'not all':'all';if(save)ls('ne_transport_look',v)}
