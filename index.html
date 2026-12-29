@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- NE Transport website V22 -->
+<!-- NE Transport website V23 -->
 <html lang="gu-Latn">
 <head>
 <meta charset="utf-8">
@@ -28,7 +28,7 @@ function setTheme(t,save){
 body{margin:0;font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans",Helvetica,Arial,sans-serif;background:var(--bg);color:var(--text)}
 button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
 button:focus-visible,a:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
-.hide{display:none!important}
+.hide{display:none!important}mark{background:var(--btn);color:#fff;border-radius:4px;padding:1px 5px}.hc{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px}.hc span{background:var(--btn);color:#fff;font-weight:600;font-size:15px;border-radius:6px;padding:5px 11px;overflow-wrap:anywhere}.hc small{color:var(--muted)}.cl summary{cursor:pointer;padding:6px 0}.cl div{padding:7px 0;border-top:1px solid var(--line);line-height:1.7}
 header{position:sticky;top:0;z-index:5;background:var(--head);border-bottom:1px solid var(--line);padding:calc(env(safe-area-inset-top) + 8px) 8px 8px;display:flex;align-items:center;gap:8px}
 header div:not(.logo){flex:1;min-width:0}header b{display:block;font-size:17px;font-weight:600}header small{color:var(--muted);font-size:13px}
 .ib{background:none;border:1px solid var(--line);color:var(--muted);font-size:18px;width:44px;height:44px;border-radius:6px}
@@ -114,7 +114,7 @@ header div:not(.logo){flex:0 1 auto}#on{flex:1 1 0;min-width:34px;display:flex;j
 <script>
 'use strict';
 // Dar navi file ma aa version ek vadharvo (upar pehli line ma pan)
-const VER='V22';document.querySelector('.ver').textContent=VER;
+const VER='V23';document.querySelector('.ver').textContent=VER;
 // Settings
 const API='https://script.google.com/macros/s/AKfycbz2zirZECA63WUIToZBUhJJFeZAk5LAJOHr8AKlG5zcvhL0b8RgGE0rg3L22Et4naDtZg/exec';   // Transport data
 const $=s=>document.querySelector(s);
@@ -170,6 +170,8 @@ const missing=r=>isC(r)?[]:Object.keys(MISS).filter(k=>!r[k]).map(k=>MISS[k]).co
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.remove('hide');clearTimeout(tt);tt=setTimeout(()=>e.classList.add('hide'),2800)}
 async function api(action,b){
   let j,res;const tk=TOKEN;
+  if(action==='save'&&String(b.row.Coverage||'').length>covMax()){const c=covFit(covRead(b.row.Coverage));   // sheet ma lambu lakhelu hoy to tunku kari ne mokle, ek pan city jati nathi
+    if(c.length>covMax())throw new Error('Aa transport ni city list bahu lambi che ('+covRead(c).length+' city), etle website parthi save nahi thay. Juni vigat salamat che, kai badlayu nathi.');b={...b,row:{...b.row,Coverage:c}}}
   try{res=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action,token:TOKEN,...(action==='ping'||action==='list'?{sid:SID,t:Date.now()}:{}),...b})})}catch(e){throw new Error('Internet connection check karo')}
   try{j=await res.json()}catch(e){throw new Error('Server javab khoto che. Deployment check karo.')}
   if(!j.ok){ if(j.code==='AUTH'&&tk===TOKEN&&action!=='ping')logout('Farithi login karo'); const x=new Error(nameOnly(j.error));x.code=j.code;throw x}
@@ -315,8 +317,21 @@ function covText(a){const g=new Map();a.filter(x=>x.s&&!isState(x.s)).forEach(x=
   return [a.filter(x=>!x.s||isState(x.s)).map(covOne).join(', '),...[...g].map(([k,l])=>k+': '+l.join(', '))].filter(Boolean).join('; ')}
 const covSame=(a,b)=>dk(a.n)===dk(b.n)&&(!isState(a.s)||!isState(b.s)||dk(a.s)===dk(b.s));
 const covMax=()=>D.v>=10?3000:400;
-function covShow(r){if(!r.Coverage)return '';const a=covRead(r.Coverage),n=a.length,t='<strong>'+esc(covText(a))+'</strong>';
-  return r.Coverage.length>180?'<details class="meta"'+(words().length?' open':'')+'><summary>'+n+' state / city ma delivery</summary>'+t+'</details>':'<div class="meta">'+t+'</div>'}
+const covFit=a=>{const t=covText(a);if(t.length<=covMax())return t;   // bahu lambi hoy to tunku: "Gujarat: Surat, Vapi; Kerala". covRead banne vanche che
+  const g=new Map();a.filter(x=>x.s).forEach(x=>{if(!g.has(x.s))g.set(x.s,[]);g.get(x.s).push(x.n)});return [...g].map(([k,l])=>k+': '+l.join(', ')).concat(a.filter(x=>!x.s).map(x=>x.n)).join('; ')};
+// Shodhela shabda sathe sauthi vadhare malti jagya: c = city na naam ma male, s = fakt state na naam ma male
+function covHits(a){const w=words(),o={c:[],s:new Set()};if(!w.length)return o;let top=0;
+  a.forEach(x=>{const n=x.n.toLowerCase(),t=n+' '+String(x.s||'').toLowerCase(),p=w.filter(y=>t.includes(y)).length,q=w.some(y=>n.includes(y));if(!p||p<top)return;
+    if(p>top){top=p;o.c=[];o.s=new Set()}if(q||!x.s)o.c.push(x);else o.s.add(x.s)});
+  const f=w.join(' '),r=x=>{const n=x.n.toLowerCase();return n===f||w.includes(n)?0:w.some(y=>n.startsWith(y))?1:2};o.c.sort((x,y)=>r(x)-r(y));return o}
+function covShow(r){if(!r.Coverage)return '';const a=covRead(r.Coverage),h=covHits(a),on=new Set(h.c),mk=(y,t)=>y?'<mark>'+esc(t)+'</mark>':esc(t);
+  if(r.Coverage.length<=180)return '<div class="meta"><strong>'+a.map(x=>mk(on.has(x)||h.s.has(x.s),covOne(x)+(x.s&&!isState(x.s)?' ('+x.s+')':''))).join(', ')+'</strong></div>';
+  // Lambi list bandh rahe. Shodho to fakt malti city upar dekhay, aakhi list state pramane tap karvathi khule
+  const g=new Map();a.forEach(x=>{const k=x.s||(isState(x.n)?stName(x.n):'');if(!g.has(k))g.set(k,[]);g.get(k).push(x)});
+  const st=[...h.s].map(s=>s+': '+g.get(s).length+' city'),ci=h.c.map(x=>covOne(x)+(!x.s&&isState(x.n)?' (aakhu state)':'')),all=h.c.length&&words().join(' ')===h.c[0].n.toLowerCase()?ci.concat(st):st.concat(ci),hot=l=>h.s.has(l[0])||l[1].some(x=>on.has(x));
+  return (all.length?'<div class="hc">'+all.slice(0,8).map(t=>'<span>✓ '+esc(t)+'</span>').join('')+(all.length>8?'<small>ane biji '+(all.length-8)+'</small>':'')+'</div>':'')+
+    '<details class="meta cl"><summary>Aakhi list juo ('+a.length+' city / state)</summary>'+[...g].sort((x,y)=>hot(y)-hot(x)||x[0].localeCompare(y[0])).map(([k,l])=>{const c=l.filter(x=>x.s||!isState(x.n));
+      return '<div><strong>'+mk(h.s.has(k)||l.some(x=>!x.s&&on.has(x)),k||'State nathi lakhyu')+'</strong>'+(c.length<l.length?' (aakhu state)':'')+(c.length?': '+c.map(x=>mk(on.has(x),x.n)).join(', '):'')+'</div>'}).join('')+'</details>'}
 const covBox=r=>'<div><label for="cv">Kya city / state ma delivery</label><div class="addr"><input class="in" id="cv" list="cvl" maxlength="200" autocomplete="off" enterkeyhint="done" placeholder="City"><select class="in" id="cs" aria-label="State"><option value="">State</option>'+STATES.map(stName).sort().map(x=>'<option>'+x+'</option>').join('')+'</select><button type="button" class="ed" id="cvb">Add</button></div><small class="cvh">Aakhu state hoy to city khali rakho.</small><div class="cm" id="cvm" role="alert"></div><div class="cvs" id="cvs"></div><input type="hidden" class="in" id="fCoverage" value="'+esc(r.Coverage)+'"></div><datalist id="cvl">'+
   (()=>{const m=new Map();[...custs().map(c=>c.City),...D.rows.flatMap(t=>covRead(t.Coverage).map(x=>x.n))].forEach(x=>{if(dk(x)&&!isState(x)&&!m.has(dk(x)))m.set(dk(x),x)});return [...m.values()].map(x=>'<option value="'+esc(x)+'">').join('')})()+'</datalist>';
 function covInit(r){
@@ -327,7 +342,7 @@ function covInit(r){
   const seen=n=>{const m=new Map(kn.get(dk(n))||[]);a.forEach(x=>{if(dk(x.n)===dk(n)&&isState(x.s)&&!m.has(x.s))m.set(x.s,{c:1,w:'aa j list'})});return [...m].sort((x,y)=>y[1].c-x[1].c)};
   const auto=()=>{if(own)return;const k=seen(box.value);sel.value=k.length?k[0][0]:base};   // jaaniti city nu state jaate aave
   const draw=()=>{$('#cvs').innerHTML=a.map((x,i)=>'<span class="cv'+(x===hot||a.some((y,j)=>j<i&&covSame(x,y))?' hot':'')+'">'+(noSt(x)?'<button type="button" class="fix" data-fix="'+i+'">'+esc(x.n)+(x.s?' ('+esc(x.s)+')':'')+' <small>state umero</small></button>':'<span>'+esc(covOne(x))+(isState(x.s)?'':' <small>aakhu state</small>')+'</span>')+'<button type="button" data-i="'+i+'" aria-label="'+esc(covOne(x))+' kadho">✕</button></span>').join('')};
-  const set=()=>{$('#fCoverage').value=covText(a);draw()};
+  const set=()=>{$('#fCoverage').value=covFit(a);draw()};
   const add=save=>{hot=null;msg();const dup=[],st=sel.value;let l=covRead(box.value);
     if(!l.length){box.value='';
       if(save){if(!own||!st)return true;msg('City lakho. Aakhu '+st+' umervu hoy to Add dabavo, nahi to state khali karo.');return false}
@@ -348,7 +363,7 @@ function covInit(r){
       if(t&&!confirm('"'+covOne(t)+'" list ma che. "'+covOne(x)+'" alag jagya che?\n\nOK = umero, Cancel = na umero')){near=true;return}
       a.push(x);ch=true});
     if(near){a=before;draw();return false}
-    if(ch&&covText(a).length>covMax()){a=before;msg(D.v>=10?'List bahu lambi thai gai che.':'List lambi che. Pehla script nu navu version Deploy karo.');draw();return false}
+    if(ch&&covFit(a).length>covMax()){a=before;msg(D.v>=10?'List bahu lambi thai gai che.':'List lambi che. Pehla script nu navu version Deploy karo.');draw();return false}
     if(ch){set();own=false;base=st}   // state rahe che, etle e j state ni biji city zadap thi umeray
     if(dup.length){hot=dup[0];draw();msg(dup.map(d=>'"'+covOne(d)+'"').join(', ')+' pehlethi list ma che, farithi nahi umeray.');box.value=dup.map(d=>d.n).join(', ');return false}
     box.value='';return true};
