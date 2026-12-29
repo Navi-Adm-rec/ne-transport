@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- NE Transport website V24 -->
+<!-- NE Transport website V25 -->
 <html lang="gu-Latn">
 <head>
 <meta charset="utf-8">
@@ -70,8 +70,12 @@ label{display:block;font-size:14px;font-weight:500;margin:12px 0 6px}
 header div:not(.logo){flex:0 1 auto}#on{flex:1 1 0;min-width:34px;display:flex;justify-content:center;pointer-events:none}
 #on button{pointer-events:auto;max-width:100%;border:0;background:none;padding:4px 0;color:var(--text);font-size:12px;line-height:16px;font-weight:500;display:flex;flex-wrap:wrap;justify-content:center;gap:0 8px}#on button.hide{display:none}
 #on span{white-space:nowrap}#on .d::before,.ol div::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--green);margin-right:5px;vertical-align:1px}
+/* Phone: naam ane version ni jagya nathi, etle users icon. Green dot = tamara sivay koi active. Version "Transport" niche ni line ma */
+.sl{display:flex;white-space:pre}#cnt{overflow:hidden;text-overflow:ellipsis}.v2{flex:none}
+#onP{position:relative;flex:none;padding:0;display:flex;align-items:center;justify-content:center}#onP i{display:none;position:absolute;top:5px;right:5px;width:10px;height:10px;border-radius:50%;background:var(--green);box-shadow:0 0 0 2px var(--head)}#onP.dot i{display:block}
+@media(min-width:700px){#onP,.v2{display:none}}@media not all and (min-width:700px){#on,header .ver{display:none}header div:not(.logo){flex:1 1 0}}
 .ol div{padding:10px 0;border-bottom:1px solid var(--line)}
-@media(min-width:700px){#on{position:absolute;left:50%;transform:translateX(-50%);width:calc(100% - 460px)}#on~.ver{margin-left:auto}#on button{font-size:14px;line-height:20px;gap:0 16px}#on+.ver.hide+#bRef{margin-left:auto}}
+@media(min-width:700px){#on{position:absolute;left:50%;transform:translateX(-50%);width:calc(100% - 460px)}#on~.ver{margin-left:auto}#on button{font-size:14px;line-height:20px;gap:0 16px}#on+.ver.hide+#onP+#bRef{margin-left:auto}}
 #login{position:relative}#login .ib{position:absolute;top:16px;right:16px}
 #tabs{display:flex;gap:4px;max-width:760px;margin:0 auto;padding:4px 12px 0;border-bottom:1px solid var(--line)}
 #tabs button{flex:1;background:none;border:0;border-bottom:2px solid transparent;padding:12px;font-weight:500;color:var(--muted)}#tabs button[aria-pressed=true]{color:var(--text);font-weight:600;border-color:#f78166}
@@ -99,7 +103,7 @@ header div:not(.logo){flex:0 1 auto}#on{flex:1 1 0;min-width:34px;display:flex;j
 <label for="lP">PIN</label><input class="in" id="lP" type="password" inputmode="numeric" maxlength="6" autocomplete="current-password" required>
 <button class="btn" id="lB">Login</button><div class="msg" id="lm" role="alert"></div></form><div id="lbg"></div>
 <div id="app" class="hide"><div id="abg"></div>
-<header><button class="lg" id="bHome" aria-label="Navi Energy: badha transport" title="Badha transport"><div class="logo"></div></button><div><b>Transport</b><small id="cnt">&nbsp;</small></div><span id="on"><button type="button" class="hide"></button></span><i class="ver hide"></i><button class="ib" id="bRef" aria-label="Refresh" title="Refresh"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;margin:auto"><path d="M20 12a8 8 0 1 1-2.34-5.66L20 8.7M20 3.7v5h-5"/></svg></button><button class="ib" id="bMenu" aria-label="Menu" title="Menu" aria-haspopup="dialog"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="display:block;margin:auto"><path d="M3 5h14M3 10h14M3 15h14"/></svg></button></header>
+<header><button class="lg" id="bHome" aria-label="Navi Energy: badha transport" title="Badha transport"><div class="logo"></div></button><div><b>Transport</b><span class="sl"><small id="cnt">&nbsp;</small><small class="v2 hide"></small></span></div><span id="on"><button type="button" class="hide"></button></span><i class="ver hide"></i><button class="ib hide" id="onP" aria-haspopup="dialog"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.6"/><path d="M2.5 20v-1.2A4.8 4.8 0 0 1 7.3 14h3.4a4.8 4.8 0 0 1 4.8 4.8V20M15.6 4.7a3.6 3.6 0 0 1 0 6.6M18.2 14.3a4.8 4.8 0 0 1 3.3 4.5V20"/></svg><i></i></button><button class="ib" id="bRef" aria-label="Refresh" title="Refresh"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;margin:auto"><path d="M20 12a8 8 0 1 1-2.34-5.66L20 8.7M20 3.7v5h-5"/></svg></button><button class="ib" id="bMenu" aria-label="Menu" title="Menu" aria-haspopup="dialog"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="display:block;margin:auto"><path d="M3 5h14M3 10h14M3 15h14"/></svg></button></header>
 <nav id="tabs" aria-label="Vibhag"><button data-v="c">Customer</button><button data-v="t">Transport</button><button data-v="p">Parcel</button></nav>
 <main>
   <input class="in" id="q" type="search" placeholder="City, state, naam ke number shodho" aria-label="Shodho" autocomplete="off">
@@ -114,7 +118,7 @@ header div:not(.logo){flex:0 1 auto}#on{flex:1 1 0;min-width:34px;display:flex;j
 <script>
 'use strict';
 // Dar navi file ma aa version ek vadharvo (upar pehli line ma pan)
-const VER='V24';document.querySelector('.ver').textContent=VER;
+const VER='V25';document.querySelector('.ver').textContent=VER;document.querySelector('.v2').textContent=' · '+VER;
 // Settings
 const API='https://script.google.com/macros/s/AKfycbz2zirZECA63WUIToZBUhJJFeZAk5LAJOHr8AKlG5zcvhL0b8RgGE0rg3L22Et4naDtZg/exec';   // Transport data
 const $=s=>document.querySelector(s);
@@ -145,8 +149,9 @@ let ON=[],onAt=0,pAt=0,gone=false;const SID=Math.random().toString(36).slice(2,1
 const shortN=a=>{const w=a.map(x=>String(x).trim().split(/\s+/)),same=f=>{const v=w.map(f),l=v.map(x=>x.toLowerCase());return [v,i=>l.indexOf(l[i])!==l.lastIndexOf(l[i])]};
   const [v1,d1]=same(p=>p[0]),[v2,d2]=same(p=>p[0]+(p[1]?' '+p[p.length-1][0].toUpperCase():''));return a.map((x,i)=>!d1(i)?v1[i]:!d2(i)?v2[i]:w[i].join(' '))};
 // Master kon che e script nakki kare (MASTER list), ane bija koi ne naam mokalti j nathi. Script juni hoy to version ADMIN role ne dekhay
-const master=()=>!!D.master||me()==='admin',verShow=()=>$('.ver').classList.toggle('hide',!(master()||D.can.admin&&!(D.v>=22)));
-function onShow(l){if(l&&!master())l=[];if(l){ON=shortN(l);onAt=Date.now()}const w=$('#on'),b=w.firstElementChild,n=ON.length;b.classList.toggle('hide',!n);b.style.transform='';if(!n)return;
+const master=()=>!!D.master||me()==='admin',verShow=()=>{const h=!(master()||D.can.admin&&!(D.v>=22));$('.ver').classList.toggle('hide',h);$('.v2').classList.toggle('hide',h);$('#onP').classList.toggle('hide',!master())};
+function onShow(l){if(l&&!master())l=[];if(l){ON=shortN(l);onAt=Date.now()}const w=$('#on'),b=w.firstElementChild,n=ON.length;b.classList.toggle('hide',!n);b.style.transform='';
+  const u=$('#onP');u.classList.toggle('dot',n>1);u.title='Hal active'+(n?': '+ON.join(', '):'');u.setAttribute('aria-label',u.title);if(!n)return;
   b.title='Hal active: '+ON.join(', ');b.setAttribute('aria-label',b.title);
   const nm=ON.map(x=>'<span class="d">'+esc(x)+'</span>');
   for(let k=n;k>=0;k--){b.innerHTML=k?nm.slice(0,k).join('')+(k<n?'<span>+'+(n-k)+'</span>':''):'<span class="d">'+n+'</span>';if(b.scrollWidth<=w.clientWidth&&b.scrollHeight<=42)break}
@@ -157,7 +162,7 @@ const bye=shut=>{if(!TOKEN||!(D.v>=19)||shut&&(D.v<21||gone))return;gone=!!shut;
   try{if(shut&&navigator.sendBeacon&&navigator.sendBeacon(API,b))return}catch(e){}
   fetch(API,{method:'POST',keepalive:true,headers:{'Content-Type':'text/plain;charset=utf-8'},body:b}).catch(()=>{})};
 addEventListener('pagehide',()=>bye(true));addEventListener('pageshow',e=>{if(e.persisted)ping()});
-$('#on button').onclick=()=>{open_('Hal active ('+ON.length+')','<div class="ol">'+ON.map(x=>'<div>'+esc(x)+'</div>').join('')+'</div>');$('#sheet').classList.add('sm')};
+$('#on button').onclick=$('#onP').onclick=()=>{open_('Hal active ('+ON.length+')','<div class="ol">'+(ON.map(x=>'<div>'+esc(x)+'</div>').join('')||'<p>List haju aavi nathi. Internet check karo.</p>')+'</div>');$('#sheet').classList.add('sm')};
 // Master ne 15 second ma navi list, baki badha 1 minute ma ek vaar
 setInterval(()=>{if(Date.now()-pAt>=(master()&&!document.hidden?14000:55000))ping()},15000);document.addEventListener('visibilitychange',()=>{if(document.hidden){if(PHONE)bye(true)}else if(gone||Date.now()-pAt>(master()?3000:20000))ping()});
 if(window.ResizeObserver)new ResizeObserver(()=>onShow()).observe($('#on'));
