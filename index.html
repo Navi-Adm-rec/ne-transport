@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- NE Transport website V03 -->
+<!-- NE Transport website V20 -->
 <html lang="gu-Latn">
 <head>
 <meta charset="utf-8">
@@ -113,7 +113,7 @@ header div:not(.logo){flex:0 1 auto}#on{flex:1 1 0;min-width:34px;display:flex;j
 <script>
 'use strict';
 // Dar navi file ma aa version ek vadharvo (upar pehli line ma pan)
-const VER='V03';document.querySelector('.ver').textContent=VER;
+const VER='V20';document.querySelector('.ver').textContent=VER;
 // Settings
 const API='https://script.google.com/macros/s/AKfycbz2zirZECA63WUIToZBUhJJFeZAk5LAJOHr8AKlG5zcvhL0b8RgGE0rg3L22Et4naDtZg/exec';   // Transport data
 const $=s=>document.querySelector(s);
@@ -138,14 +138,17 @@ let D=sv('ne_transport')||{rows:[],can:{}}, V=['c','p'].includes(ls('ne_transpor
 // Hal active: login karela loko, website khulli hoy e. ON cache ma nathi rakhta, juna naam na dekhay etle
 // SID = aa khullu page. Refresh thay etle navo SID aave, etle juna page nu "bye" nava ne na kadhe
 let ON=[],onAt=0,pAt=0;const SID=Math.random().toString(36).slice(2,12)||'0';
-// "Gopal Thummar" = "Gopal". Be jan nu pahelu naam sarkhu hoy to "Gopal T"
+// "Ram Patel" = "Ram". Be jan nu pahelu naam sarkhu hoy to "Ram P"
 const shortN=a=>{const w=a.map(x=>String(x).trim().split(/\s+/)),same=f=>{const v=w.map(f),l=v.map(x=>x.toLowerCase());return [v,i=>l.indexOf(l[i])!==l.lastIndexOf(l[i])]};
   const [v1,d1]=same(p=>p[0]),[v2,d2]=same(p=>p[0]+(p[1]?' '+p[p.length-1][0].toUpperCase():''));return a.map((x,i)=>!d1(i)?v1[i]:!d2(i)?v2[i]:w[i].join(' '))};
-const master=()=>me()==='admin';   // username 'admin'. Bija koi ne naam server mokalto j nathi
-function onShow(l){if(l&&!master())l=[];if(l){ON=shortN(l);onAt=Date.now()}const w=$('#on'),b=w.firstElementChild,n=ON.length;b.classList.toggle('hide',!n);if(!n)return;
+// Master kon che e script nakki kare (MASTER list), ane bija koi ne naam mokalti j nathi. Script juni hoy to version ADMIN role ne dekhay
+const master=()=>!!D.master||me()==='admin',verShow=()=>$('.ver').classList.toggle('hide',!(master()||D.can.admin&&!(D.v>=22)));
+function onShow(l){if(l&&!master())l=[];if(l){ON=shortN(l);onAt=Date.now()}const w=$('#on'),b=w.firstElementChild,n=ON.length;b.classList.toggle('hide',!n);b.style.transform='';if(!n)return;
   b.title='Hal active: '+ON.join(', ');b.setAttribute('aria-label',b.title);
   const nm=ON.map(x=>'<span class="d">'+esc(x)+'</span>');
-  for(let k=n;k>=0;k--){b.innerHTML=k?nm.slice(0,k).join('')+(k<n?'<span>+'+(n-k)+'</span>':''):'<span class="d">'+n+'</span>';if(b.scrollWidth<=w.clientWidth&&b.scrollHeight<=42)break}}
+  for(let k=n;k>=0;k--){b.innerHTML=k?nm.slice(0,k).join('')+(k<n?'<span>+'+(n-k)+'</span>':''):'<span class="d">'+n+'</span>';if(b.scrollWidth<=w.clientWidth&&b.scrollHeight<=42)break}
+  // Header ni barabar vachche; jagya ochhi hoy to title ke version par na chade
+  const r=b.getBoundingClientRect(),q=w.getBoundingClientRect(),x=document.documentElement.clientWidth/2-(r.left+r.right)/2;b.style.transform='translateX('+Math.max(q.left-r.left,Math.min(q.right-r.right,x))+'px)'}
 async function ping(){if(!TOKEN||!(D.v>=19))return;pAt=Date.now();const k=TOKEN;try{const l=await api('ping');if(k===TOKEN)onShow(l)}catch(e){if(k===TOKEN&&Date.now()-onAt>60000)onShow([])}}
 const bye=shut=>{if(!TOKEN||!(D.v>=19)||shut&&D.v<21)return;const b=JSON.stringify({action:'bye',token:TOKEN,sid:SID,t:Date.now(),shut:shut?1:0});
   try{if(shut&&navigator.sendBeacon&&navigator.sendBeacon(API,b))return}catch(e){}
@@ -173,9 +176,9 @@ async function api(action,b){
 }
 async function load(say){
   const k=TOKEN;   // vachche user badlay to juna user no javab na vaparvo
-  $('#bRef').disabled=true;$('.ver').classList.toggle('hide',!master());
+  $('#bRef').disabled=true;verShow();
   pAt=Date.now();
-  try{const d=await api('list');if(k!==TOKEN)return;D=d;onShow(d.on||[]);delete d.on;loaded=true;sv('ne_transport',D);render();if(say)toast('Updated ✓')}
+  try{const d=await api('list');if(k!==TOKEN)return;D=d;verShow();onShow(d.on||[]);delete d.on;loaded=true;sv('ne_transport',D);render();if(say)toast('Updated ✓')}
   catch(e){ if(k!==TOKEN||e.code==='AUTH'){} else if(D.rows.length){render();toast(e.message+' (juno data dekhay che)')} else $('#list').innerHTML='<div class="empty">'+esc(e.message)+'</div>' }
   $('#bRef').disabled=false;
 }
