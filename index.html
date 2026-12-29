@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- NE Transport website V01 -->
+<!-- NE Transport website V03 -->
 <html lang="gu-Latn">
 <head>
 <meta charset="utf-8">
@@ -65,13 +65,13 @@ label{display:block;font-size:14px;font-weight:500;margin:12px 0 6px}
 #login .logo{width:196px;height:70px;margin-bottom:18px}
 .lg{flex:none;border:0;background:none;padding:4px 0 4px 6px;border-radius:6px}header .logo{width:38px;height:36px}
 @media(max-width:350px){header{gap:4px}header .ib{width:40px}}
-/* Version ane hal active loko na naam. PC: header ni barabar vachche. Phone: title ane button ni vachche */
-.ver{font-style:normal;font-size:12px;font-weight:600;color:var(--muted);vertical-align:1px}
+/* Version ane hal active loko na naam: fakt master login ne. PC: header ni barabar vachche. Phone: title ane button ni vachche */
+.ver{font-style:normal;font-size:12px;font-weight:600;color:var(--muted);flex:none}
 header div:not(.logo){flex:0 1 auto}#on{flex:1 1 0;min-width:34px;display:flex;justify-content:center;pointer-events:none}
 #on button{pointer-events:auto;max-width:100%;border:0;background:none;padding:4px 0;color:var(--text);font-size:12px;line-height:16px;font-weight:500;display:flex;flex-wrap:wrap;justify-content:center;gap:0 8px}#on button.hide{display:none}
 #on span{white-space:nowrap}#on .d::before,.ol div::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--green);margin-right:5px;vertical-align:1px}
 .ol div{padding:10px 0;border-bottom:1px solid var(--line)}
-@media(min-width:700px){#on{position:absolute;left:50%;transform:translateX(-50%);width:calc(100% - 460px)}#on button{font-size:14px;line-height:20px;gap:0 16px}#on~#bRef{margin-left:auto}}
+@media(min-width:700px){#on{position:absolute;left:50%;transform:translateX(-50%);width:calc(100% - 460px)}#on~.ver{margin-left:auto}#on button{font-size:14px;line-height:20px;gap:0 16px}#on+.ver.hide+#bRef{margin-left:auto}}
 #login{position:relative}#login .ib{position:absolute;top:16px;right:16px}
 #tabs{display:flex;gap:4px;max-width:760px;margin:0 auto;padding:4px 12px 0;border-bottom:1px solid var(--line)}
 #tabs button{flex:1;background:none;border:0;border-bottom:2px solid transparent;padding:12px;font-weight:500;color:var(--muted)}#tabs button[aria-pressed=true]{color:var(--text);font-weight:600;border-color:#f78166}
@@ -93,12 +93,12 @@ header div:not(.logo){flex:0 1 auto}#on{flex:1 1 0;min-width:34px;display:flex;j
 </head>
 <body>
 <div id="cut">Website ni file adhuri upload thai lage che. index.html farithi upload karo.</div>
-<form id="login" class="hide"><button type="button" class="ib th"></button><div class="logo" role="img" aria-label="Navi Energy"></div><h1>Transport <i class="ver"></i></h1><p>Tamaru username ane PIN nakho.</p>
+<form id="login" class="hide"><button type="button" class="ib th"></button><div class="logo" role="img" aria-label="Navi Energy"></div><h1>Transport</h1><p>Tamaru username ane PIN nakho.</p>
 <label for="lM">Username</label><input class="in" id="lM" type="text" maxlength="40" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required>
 <label for="lP">PIN</label><input class="in" id="lP" type="password" inputmode="numeric" maxlength="6" autocomplete="current-password" required>
 <button class="btn" id="lB">Login</button><div class="msg" id="lm" role="alert"></div></form><div id="lbg"></div>
 <div id="app" class="hide"><div id="abg"></div>
-<header><button class="lg" id="bHome" aria-label="Navi Energy: badha transport" title="Badha transport"><div class="logo"></div></button><div><b>Transport <i class="ver"></i></b><small id="cnt">&nbsp;</small></div><span id="on"><button type="button" class="hide"></button></span><button class="ib" id="bRef" aria-label="Refresh" title="Refresh"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;margin:auto"><path d="M20 12a8 8 0 1 1-2.34-5.66L20 8.7M20 3.7v5h-5"/></svg></button><button class="ib" id="bMenu" aria-label="Menu" title="Menu" aria-haspopup="dialog"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="display:block;margin:auto"><path d="M3 5h14M3 10h14M3 15h14"/></svg></button></header>
+<header><button class="lg" id="bHome" aria-label="Navi Energy: badha transport" title="Badha transport"><div class="logo"></div></button><div><b>Transport</b><small id="cnt">&nbsp;</small></div><span id="on"><button type="button" class="hide"></button></span><i class="ver hide"></i><button class="ib" id="bRef" aria-label="Refresh" title="Refresh"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;margin:auto"><path d="M20 12a8 8 0 1 1-2.34-5.66L20 8.7M20 3.7v5h-5"/></svg></button><button class="ib" id="bMenu" aria-label="Menu" title="Menu" aria-haspopup="dialog"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="display:block;margin:auto"><path d="M3 5h14M3 10h14M3 15h14"/></svg></button></header>
 <nav id="tabs" aria-label="Vibhag"><button data-v="c">Customer</button><button data-v="t">Transport</button><button data-v="p">Parcel</button></nav>
 <main>
   <input class="in" id="q" type="search" placeholder="City, state, naam ke number shodho" aria-label="Shodho" autocomplete="off">
@@ -113,7 +113,7 @@ header div:not(.logo){flex:0 1 auto}#on{flex:1 1 0;min-width:34px;display:flex;j
 <script>
 'use strict';
 // Dar navi file ma aa version ek vadharvo (upar pehli line ma pan)
-const VER='V01';document.querySelectorAll('.ver').forEach(e=>e.textContent=VER);
+const VER='V03';document.querySelector('.ver').textContent=VER;
 // Settings
 const API='https://script.google.com/macros/s/AKfycbz2zirZECA63WUIToZBUhJJFeZAk5LAJOHr8AKlG5zcvhL0b8RgGE0rg3L22Et4naDtZg/exec';   // Transport data
 const $=s=>document.querySelector(s);
@@ -135,16 +135,25 @@ let TOKEN=null;
   TOKEN=sv('ne_transport_token');
 }
 let D=sv('ne_transport')||{rows:[],can:{}}, V=['c','p'].includes(ls('ne_transport_tab'))?ls('ne_transport_tab'):'t', F='all', CT='', LIM=60, DUP=new Set(), loaded=false, tt;
-// Hal active: login karela loko, chhelli 3 minute ma website khulli hoy e. ON cache ma nathi rakhta, juna naam na dekhay etle
-let ON=[],onAt=0;
-function onShow(l){if(l){ON=l;onAt=Date.now()}const w=$('#on'),b=w.firstElementChild,n=ON.length,pc=innerWidth>=700;b.classList.toggle('hide',!n);if(!n)return;
+// Hal active: login karela loko, website khulli hoy e. ON cache ma nathi rakhta, juna naam na dekhay etle
+// SID = aa khullu page. Refresh thay etle navo SID aave, etle juna page nu "bye" nava ne na kadhe
+let ON=[],onAt=0,pAt=0;const SID=Math.random().toString(36).slice(2,12)||'0';
+// "Gopal Thummar" = "Gopal". Be jan nu pahelu naam sarkhu hoy to "Gopal T"
+const shortN=a=>{const w=a.map(x=>String(x).trim().split(/\s+/)),same=f=>{const v=w.map(f),l=v.map(x=>x.toLowerCase());return [v,i=>l.indexOf(l[i])!==l.lastIndexOf(l[i])]};
+  const [v1,d1]=same(p=>p[0]),[v2,d2]=same(p=>p[0]+(p[1]?' '+p[p.length-1][0].toUpperCase():''));return a.map((x,i)=>!d1(i)?v1[i]:!d2(i)?v2[i]:w[i].join(' '))};
+const master=()=>me()==='admin';   // username 'admin'. Bija koi ne naam server mokalto j nathi
+function onShow(l){if(l&&!master())l=[];if(l){ON=shortN(l);onAt=Date.now()}const w=$('#on'),b=w.firstElementChild,n=ON.length;b.classList.toggle('hide',!n);if(!n)return;
   b.title='Hal active: '+ON.join(', ');b.setAttribute('aria-label',b.title);
-  const nm=ON.map(x=>'<span class="d">'+esc(pc?x:x.split(' ')[0])+'</span>');
+  const nm=ON.map(x=>'<span class="d">'+esc(x)+'</span>');
   for(let k=n;k>=0;k--){b.innerHTML=k?nm.slice(0,k).join('')+(k<n?'<span>+'+(n-k)+'</span>':''):'<span class="d">'+n+'</span>';if(b.scrollWidth<=w.clientWidth&&b.scrollHeight<=42)break}}
-async function ping(){if(!TOKEN||!(D.v>=19))return;const k=TOKEN;try{const l=await api('ping');if(k===TOKEN)onShow(l)}catch(e){if(k===TOKEN&&Date.now()-onAt>180000)onShow([])}}
-const bye=()=>{if(TOKEN&&D.v>=19)fetch(API,{method:'POST',keepalive:true,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'bye',token:TOKEN})}).catch(()=>{})};
+async function ping(){if(!TOKEN||!(D.v>=19))return;pAt=Date.now();const k=TOKEN;try{const l=await api('ping');if(k===TOKEN)onShow(l)}catch(e){if(k===TOKEN&&Date.now()-onAt>60000)onShow([])}}
+const bye=shut=>{if(!TOKEN||!(D.v>=19)||shut&&D.v<21)return;const b=JSON.stringify({action:'bye',token:TOKEN,sid:SID,t:Date.now(),shut:shut?1:0});
+  try{if(shut&&navigator.sendBeacon&&navigator.sendBeacon(API,b))return}catch(e){}
+  fetch(API,{method:'POST',keepalive:true,headers:{'Content-Type':'text/plain;charset=utf-8'},body:b}).catch(()=>{})};
+addEventListener('pagehide',()=>bye(true));addEventListener('pageshow',e=>{if(e.persisted)ping()});
 $('#on button').onclick=()=>{open_('Hal active ('+ON.length+')','<div class="ol">'+ON.map(x=>'<div>'+esc(x)+'</div>').join('')+'</div>');$('#sheet').classList.add('sm')};
-setInterval(ping,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-onAt>20000)ping()});
+// Master ne 15 second ma navi list, baki badha 1 minute ma ek vaar
+setInterval(()=>{if(Date.now()-pAt>=(master()&&!document.hidden?14000:55000))ping()},15000);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-pAt>(master()?3000:20000))ping()});
 if(window.ResizeObserver)new ResizeObserver(()=>onShow()).observe($('#on'));
 function logout(m){bye();onShow([]);TOKEN=null;D={rows:[],can:{}};loaded=false;svOut();close_();$('#app').classList.add('hide');$('#login').classList.remove('hide');$('#lm').textContent=m||''}
 const MISS={Location:'location',MapsLink:'Maps link',Coverage:'coverage',Delivery:'door/godown',RatePerKg:'rate',MinCharge:'min. charge',GSTIN:'GSTIN/ID',Priority:'main/backup'};
@@ -157,14 +166,15 @@ const missing=r=>isC(r)?[]:Object.keys(MISS).filter(k=>!r[k]).map(k=>MISS[k]).co
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.remove('hide');clearTimeout(tt);tt=setTimeout(()=>e.classList.add('hide'),2800)}
 async function api(action,b){
   let j,res;const tk=TOKEN;
-  try{res=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action,token:TOKEN,...b})})}catch(e){throw new Error('Internet connection check karo')}
+  try{res=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action,token:TOKEN,...(action==='ping'||action==='list'?{sid:SID,t:Date.now()}:{}),...b})})}catch(e){throw new Error('Internet connection check karo')}
   try{j=await res.json()}catch(e){throw new Error('Server javab khoto che. Deployment check karo.')}
   if(!j.ok){ if(j.code==='AUTH'&&tk===TOKEN&&action!=='ping')logout('Farithi login karo'); const x=new Error(nameOnly(j.error));x.code=j.code;throw x}
   return j.data;
 }
 async function load(say){
   const k=TOKEN;   // vachche user badlay to juna user no javab na vaparvo
-  $('#bRef').disabled=true;
+  $('#bRef').disabled=true;$('.ver').classList.toggle('hide',!master());
+  pAt=Date.now();
   try{const d=await api('list');if(k!==TOKEN)return;D=d;onShow(d.on||[]);delete d.on;loaded=true;sv('ne_transport',D);render();if(say)toast('Updated ✓')}
   catch(e){ if(k!==TOKEN||e.code==='AUTH'){} else if(D.rows.length){render();toast(e.message+' (juno data dekhay che)')} else $('#list').innerHTML='<div class="empty">'+esc(e.message)+'</div>' }
   $('#bRef').disabled=false;
@@ -187,7 +197,7 @@ const mapUrl=r=>/^https:\/\//i.test(r.MapsLink)?r.MapsLink:r.Location?'https://w
 // Android ma menu (Google Maps / Porter). PC ane iPhone ma Google Maps sidhu khule.
 const GEO=/Android/i.test(navigator.userAgent);
 // Parcel track: company ma website link hoy to j button. Travels ma hal nathi
-const trk=(r,no)=>r&&kd(r)!=='Travels'&&/^https?:\/\//i.test(r.TrackLink||'')?'<a target="_blank" rel="noopener noreferrer" data-tk="'+esc(no)+'" href="'+esc(r.TrackLink)+'">🔎 Track</a>':'';
+const trk=(r,no,n)=>r&&kd(r)!=='Travels'&&/^https?:\/\//i.test(r.TrackLink||'')?'<a target="_blank" rel="noopener noreferrer" data-tk="'+esc(no)+'" href="'+esc(r.TrackLink)+'">🔎 '+(n||'Track')+'</a>':'';
 const map=r=>!mapUrl(r)?'':GEO?'<button class="ed mp" data-m="'+esc(r.ID)+'">Map ▾</button>':'<a target="_blank" rel="noopener" href="'+esc(mapUrl(r))+'">Map</a>';
 // Porter sidhi khule. Na khule to Chrome #porter=ID par pachhu aave, ane tyar thi phone ni app list (geo:) vapraay.
 const PIC='data:image/png;base64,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';
@@ -243,7 +253,7 @@ function renderT(){
     return '<div class="card"><div class="top"><b>'+esc(r.Transport)+'</b>'+kTag(kd(r))+(r.Priority?'<span class="tag">'+esc(r.Priority)+'</span>':'')+(mine(r)?'<button class="ed" data-e="'+esc(r.ID)+'">Edit</button>':'')+'</div>'+
     (r.Location?'<div class="meta">📍 '+esc(r.Location)+'</div>':'')+covShow(r)+(l?'<div class="meta">'+esc(l)+'</div>':'')+(r.GSTIN?'<div class="meta">GSTIN/ID: '+esc(r.GSTIN)+'</div>':'')+(r.Note?'<div class="meta">'+esc(r.Note)+'</div>':'')+
     (m.length?'<div class="miss">Baki: '+esc(m.join(', '))+'</div>':'')+
-    '<div class="act">'+(n[r.ID]?'<button class="ed" data-c="'+esc(r.ID)+'">'+n[r.ID]+' customer</button>':'')+ph.map(p=>tel(p)).join('')+wa(mob)+map(r)+'</div>'+by(r)+'</div>'}).join('')
+    '<div class="act">'+(n[r.ID]?'<button class="ed" data-c="'+esc(r.ID)+'">'+n[r.ID]+' customer</button>':'')+ph.map(p=>tel(p)).join('')+wa(mob)+map(r)+trk(r,'','Track Consign')+'</div>'+by(r)+'</div>'}).join('')
     ||'<div class="empty">'+(q.length?'"'+esc($('#q').value.trim())+'" mate koi transporter nathi.':'Ahi koi entry nathi.')+'</div>';
   if(F==='cour'&&!q.length)$('#list').insertAdjacentHTML('afterbegin',stdBtn());
   if(F==='trav'&&!q.length)$('#list').insertAdjacentHTML('afterbegin',trvBtn());
