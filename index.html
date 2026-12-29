@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- NE Transport website V21 -->
+<!-- NE Transport website V22 -->
 <html lang="gu-Latn">
 <head>
 <meta charset="utf-8">
@@ -79,6 +79,7 @@ header div:not(.logo){flex:0 1 auto}#on{flex:1 1 0;min-width:34px;display:flex;j
 .mp{color:var(--blue)}.ap{display:flex;align-items:center;gap:12px;padding:10px 12px;margin-top:8px;border:1px solid var(--line);border-radius:6px;background:var(--ctl);color:var(--text);text-decoration:none;font-size:22px}.ap>span:first-child{flex:none;width:56px;text-align:center}.ap img{display:block;width:56px;height:56px;border-radius:10px}.ap b{display:block;font-size:15px;font-weight:600}.ap small{display:block;font-size:13px;color:var(--muted)}
 .by{border-top:1px solid var(--line);margin-top:12px;padding-top:8px;font-size:12px;color:var(--muted)}.by b{font-weight:500;color:var(--text)}
 .nos{margin-top:12px;padding:10px 12px;border:1px solid var(--line);border-radius:6px}.nos small{display:block;font-size:12px;color:var(--muted)}.nos b{font-size:15px;font-weight:600;overflow-wrap:anywhere}.nos .no{color:var(--warn)}.act:empty{display:none}
+.pw{flex:none;align-self:center;display:flex;align-items:center;justify-content:center;width:44px;height:39px;padding:0;color:var(--green)}
 .addr{display:flex;gap:8px}.addr .in{flex:1;min-width:0}.addr .ed{background:var(--btn);color:#fff;border-color:transparent;font-weight:600;padding:0 20px}.cm{color:var(--red);font-size:14px}.cm:not(:empty){margin-top:6px}.cvs{display:flex;flex-wrap:wrap;gap:6px}.cvs:not(:empty){margin-top:10px}.cv{display:inline-flex;align-items:center;max-width:100%;border:1px solid var(--line);border-radius:6px;background:var(--ctl);font-size:14px;padding-left:10px}.cv span{min-width:0;overflow-wrap:anywhere}.cv small{color:var(--muted)}.cv button{border:0;background:none;color:var(--muted);width:38px;height:38px;flex:none}.cv .fix{width:auto;flex:initial;min-width:0;text-align:left;color:inherit;font:inherit;padding:0;overflow-wrap:anywhere}.cv .fix small{color:var(--warn);text-decoration:underline}.cvh{display:block;color:var(--muted);margin-top:4px}.addr select.in{padding-right:4px}.addr .ed{flex:none}@media(max-width:480px){.addr{flex-wrap:wrap}.addr .in{flex:1 1 40%}.addr .ed{flex:1 0 100%;min-height:44px}}.cv.hot{border-color:var(--red);color:var(--red)}summary{cursor:pointer;padding:4px 0}
 .mr{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;font-weight:500}.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}.seg button{border:0;background:var(--ctl);min-width:82px;min-height:44px;padding:0 12px;font-size:14px;font-weight:500}.seg button[aria-pressed=true]{background:var(--focus);color:#fff}
 .mi{display:block;width:100%;min-height:48px;margin-top:10px;border:1px solid var(--line);border-radius:8px;background:var(--ctl);font-weight:500;text-align:left;padding:0 14px}.mr+.mi{margin-top:18px}.mi.red{color:var(--del)}#sheet.sm{max-width:380px}.us{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
@@ -113,7 +114,7 @@ header div:not(.logo){flex:0 1 auto}#on{flex:1 1 0;min-width:34px;display:flex;j
 <script>
 'use strict';
 // Dar navi file ma aa version ek vadharvo (upar pehli line ma pan)
-const VER='V21';document.querySelector('.ver').textContent=VER;
+const VER='V22';document.querySelector('.ver').textContent=VER;
 // Settings
 const API='https://script.google.com/macros/s/AKfycbz2zirZECA63WUIToZBUhJJFeZAk5LAJOHr8AKlG5zcvhL0b8RgGE0rg3L22Et4naDtZg/exec';   // Transport data
 const $=s=>document.querySelector(s);
@@ -443,20 +444,20 @@ const pMsg=p=>{const t=tById(p.TransportID),k=kP(p),L=(a,v)=>v?a+': '+v:null,u=t
   return ['Dear '+p.Customer+',','','Your parcel has been dispatched. Details are below:','',L('Invoice No',p.InvoiceNo),L(KD[k].n,pT(p)),L(KD[k].n+' Contact',t&&t.Contact1),
     L(noN(k)+' No',p.LRNo||'Will be shared soon'),L('Dispatch Date',day(p.Date)),L('Packages',p.Packages),L('Goods',p.Goods),L('Track here',u),'','Regards,','Navi Energy'].filter(x=>x!==null&&x!==undefined).join('\n')};
 const pWa=p=>{if(!loaded||!D.can.edit)return '';const c=custs().find(z=>z.ID===p.CustomerID),n=c&&[c.Mobile,c.Mobile2].find(x=>/^[6-9]\d{9}$/.test(x||''));
-  return n?'<a target="_blank" rel="noopener noreferrer" data-pw="'+esc(p.ID)+'" href="https://wa.me/91'+n+'?text='+esc(encodeURIComponent(pMsg(p)))+'">💬 Party ne WhatsApp</a>':''};
+  return n?'<a target="_blank" rel="noopener noreferrer" class="ed pw" title="Party ne WhatsApp" aria-label="Party ne WhatsApp" data-pw="'+esc(p.ID)+'" href="https://wa.me/91'+n+'?text='+esc(encodeURIComponent(pMsg(p)))+'"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg></a>':''};
 function renderP(){
   if(loaded&&!D.parcels){$('#cnt').textContent='';$('#list').innerHTML='<div class="empty">Parcel mate script nu navu version Deploy karvanu baki che.</div>';return}
   const w=words(),all=parcels(),rows=all.filter(p=>(F==='all'||(F==='lr'?!p.LRNo&&!pC(p):F==='trk'?!p.LRNo&&pC(p):kP(p)===kF()))&&hit(w,[p.Customer,p.City,pT(p),kP(p),pC(p)?p.Branch:'',p.Goods,p.InvoiceNo,p.LRNo,p.Note,day(p.Date)])).sort((a,b)=>b.Date.localeCompare(a.Date)||b.ID.localeCompare(a.ID,'en',{numeric:true}));
   const more=(D.pn||0)>all.length;
   $('#cnt').textContent=rows.length+' / '+Math.max(D.pn||0,all.length)+' parcel';
   $('#list').innerHTML=(rows.slice(0,LIM).map(p=>{const t=tById(p.TransportID),n=ago(p.Date),k=kP(p),c=pC(p),N=noN(k);
-    return '<div class="card"><div class="top"><b>'+esc(p.Customer)+'</b>'+(mineP(p)?'<button class="ed" data-pe="'+esc(p.ID)+'">Edit</button>':'')+'</div>'+
+    return '<div class="card"><div class="top"><b>'+esc(p.Customer)+'</b>'+pWa(p)+(mineP(p)?'<button class="ed" data-pe="'+esc(p.ID)+'">Edit</button>':'')+'</div>'+
     '<div class="meta">📅 '+esc(day(p.Date))+(p.City?' · 📍 '+esc(p.City):'')+'</div>'+
     (p.Goods||p.Packages?'<div class="meta">📦 '+[p.Goods&&'<strong>'+esc(p.Goods)+'</strong>',p.Packages&&esc(p.Packages)+' nag'].filter(Boolean).join(' · ')+'</div>':'')+
     '<div class="meta">'+KD[k].i+' <strong>'+esc(pT(p))+'</strong> '+kTag(k)+'</div>'+(c&&p.Branch?'<div class="meta">🏢 Sakha: <strong>'+esc(p.Branch)+'</strong></div>':'')+
     '<div class="two nos"><div><small>Invoice number</small><b>'+esc(p.InvoiceNo)+'</b></div><div><small>'+N+' number</small><b'+(p.LRNo?'>'+esc(p.LRNo):' class="no">Baki'+(n>0?', '+n+' divas thi':''))+'</b></div></div>'+
     (p.Note?'<div class="meta">'+esc(p.Note)+'</div>':'')+
-    '<div class="act">'+(loaded&&p.lr&&(!p.LRNo||!mineP(p))?'<button class="ed" data-lr="'+esc(p.ID)+'">'+N+(p.LRNo?' sudharo':' number lakho')+'</button>':'')+(!p.LRNo&&t&&t.Contact1?tel(t.Contact1,KD[k].n+' ne call'):'')+trk(t,p.LRNo)+pWa(p)+'</div>'+by(p)+'</div>'}).join('')
+    '<div class="act">'+(loaded&&p.lr&&(!p.LRNo||!mineP(p))?'<button class="ed" data-lr="'+esc(p.ID)+'">'+N+(p.LRNo?' sudharo':' number lakho')+'</button>':'')+(!p.LRNo&&t&&t.Contact1?tel(t.Contact1,KD[k].n+' ne call'):'')+trk(t,p.LRNo)+'</div>'+by(p)+'</div>'}).join('')
     ||'<div class="empty">'+(w.length?'"'+esc($('#q').value.trim())+'" mate koi parcel nathi.':F==='lr'?'Koi LR baki nathi ✓':F==='trk'?'Koi tracking number baki nathi ✓':F==='cour'||F==='trav'?'Haju koi '+KD[kF()].n.toLowerCase()+' parcel nathi.':'Haju koi parcel lakhelu nathi.')+'</div>')+
     (rows.length>LIM?'<button class="btn red" id="more" style="color:var(--text)">Vadhu batavo ('+(rows.length-LIM)+' baki)</button>':'')+
     (more?'<button class="btn red" data-old style="color:var(--text)">Juna '+(D.pn-all.length)+' parcel ma pan juo</button>':'');
