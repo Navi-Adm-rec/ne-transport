@@ -109,15 +109,23 @@ const API='https://script.google.com/macros/s/AKfycbz2zirZECA63WUIToZBUhJJFeZAk5
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ls=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}};
+// Login ane data fakt aa tab khullo hoy tya sudhi (sessionStorage). Browser bandh = logout. Theme, look ane naam localStorage ma rahe che.
+const sv=(k,v)=>{try{if(v===undefined)return JSON.parse(sessionStorage.getItem(k));sessionStorage.setItem(k,JSON.stringify(v))}catch(e){return null}};
+const svOut=()=>{['ne_transport_token','ne_transport','ne_transport_off'].forEach(k=>{try{sessionStorage.removeItem(k)}catch(e){}try{localStorage.removeItem(k)}catch(e){}})};
+{ // Juna version nu localStorage nu login kadhi nakho. Browser juna tab pacha khole to 30 minute pachhi login mange
+  try{localStorage.removeItem('ne_transport_token');localStorage.removeItem('ne_transport')}catch(e){}
+  const off=sv('ne_transport_off');if(off&&Date.now()-off>1800000)svOut();
+  addEventListener('pagehide',()=>sv('ne_transport_off',Date.now()));
+  document.addEventListener('visibilitychange',()=>sv('ne_transport_off',Date.now()))}
 let TOKEN=null;
 { // Juno NE App login have vaparato nathi
   const u=new URL(location.href);
   if(u.searchParams.has('ne_token')){u.searchParams.delete('ne_token');history.replaceState(null,'',u)}
   try{localStorage.removeItem('ne_token')}catch(e){}
-  TOKEN=ls('ne_transport_token');
+  TOKEN=sv('ne_transport_token');
 }
-let D=ls('ne_transport')||{rows:[],can:{}}, V=['c','p'].includes(ls('ne_transport_tab'))?ls('ne_transport_tab'):'t', F='all', CT='', LIM=60, DUP=new Set(), loaded=false, tt;
-function logout(m){TOKEN=null;D={rows:[],can:{}};loaded=false;try{localStorage.removeItem('ne_transport_token');localStorage.removeItem('ne_transport')}catch(e){} close_();$('#app').classList.add('hide');$('#login').classList.remove('hide');$('#lm').textContent=m||''}
+let D=sv('ne_transport')||{rows:[],can:{}}, V=['c','p'].includes(ls('ne_transport_tab'))?ls('ne_transport_tab'):'t', F='all', CT='', LIM=60, DUP=new Set(), loaded=false, tt;
+function logout(m){TOKEN=null;D={rows:[],can:{}};loaded=false;svOut();close_();$('#app').classList.add('hide');$('#login').classList.remove('hide');$('#lm').textContent=m||''}
 const MISS={Location:'location',MapsLink:'Maps link',Coverage:'coverage',Delivery:'door/godown',RatePerKg:'rate',MinCharge:'min. charge',GSTIN:'GSTIN/ID',Priority:'main/backup'};
 // Transport tab na 3 prakar. no = kayo number male (LR / Tracking), ahi badlo etle badhe badlay
 const KD={'':{n:'Transport',i:'🚚',no:'LR',f:'tr'},Travels:{n:'Travels',i:'🚌',no:'LR',f:'trav'},Courier:{n:'Courier',i:'✉️',no:'Tracking',f:'cour'}};
@@ -136,7 +144,7 @@ async function api(action,b){
 async function load(say){
   const k=TOKEN;   // vachche user badlay to juna user no javab na vaparvo
   $('#bRef').disabled=true;
-  try{const d=await api('list');if(k!==TOKEN)return;D=d;loaded=true;ls('ne_transport',D);render();if(say)toast('Updated ✓')}
+  try{const d=await api('list');if(k!==TOKEN)return;D=d;loaded=true;sv('ne_transport',D);render();if(say)toast('Updated ✓')}
   catch(e){ if(k!==TOKEN||e.code==='AUTH'){} else if(D.rows.length){render();toast(e.message+' (juno data dekhay che)')} else $('#list').innerHTML='<div class="empty">'+esc(e.message)+'</div>' }
   $('#bRef').disabled=false;
 }
@@ -157,6 +165,8 @@ const wa=p=>/^[6-9]\d{9}$/.test(p||'')?'<a target="_blank" rel="noopener" href="
 const mapUrl=r=>/^https:\/\//i.test(r.MapsLink)?r.MapsLink:r.Location?'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(r.Transport+' '+r.Location):'';
 // Android ma menu (Google Maps / Porter). PC ane iPhone ma Google Maps sidhu khule.
 const GEO=/Android/i.test(navigator.userAgent);
+// Parcel track: company ma website link hoy to j button. Travels ma hal nathi
+const trk=(r,no)=>r&&kd(r)!=='Travels'&&/^https?:\/\//i.test(r.TrackLink||'')?'<a target="_blank" rel="noopener noreferrer" data-tk="'+esc(no)+'" href="'+esc(r.TrackLink)+'">🔎 Track</a>':'';
 const map=r=>!mapUrl(r)?'':GEO?'<button class="ed mp" data-m="'+esc(r.ID)+'">Map ▾</button>':'<a target="_blank" rel="noopener" href="'+esc(mapUrl(r))+'">Map</a>';
 // Porter sidhi khule. Na khule to Chrome #porter=ID par pachhu aave, ane tyar thi phone ni app list (geo:) vapraay.
 const PIC='data:image/png;base64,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';
@@ -251,7 +261,7 @@ function open_(title,html){$('#sheet').innerHTML='<div class="hd"><h2>'+title+'<
   $('#sheet').classList.remove('hide','sm');$('#back').classList.remove('hide');$('#sheet').scrollTop=0;$('#sheet').querySelectorAll('[data-shut]').forEach(b=>b.onclick=tryClose);BASE=snap();
   if(!PUSHED){PUSHED=true;history.pushState({p:1},'')}}
 async function run(b,fn){const all=$('#sheet').querySelectorAll('.btn'),t=b.textContent;all.forEach(z=>z.disabled=true);b.textContent='Save thay che…';$('#m').textContent='';BUSY=true;
-  try{await fn();BUSY=false;ls('ne_transport',D);close_();render()}catch(e){BUSY=false;if($('#m'))$('#m').textContent=e.message;if(e.code==='STALE')load()} b.textContent=t;all.forEach(z=>z.disabled=false)}
+  try{await fn();BUSY=false;sv('ne_transport',D);close_();render()}catch(e){BUSY=false;if($('#m'))$('#m').textContent=e.message;if(e.code==='STALE')load()} b.textContent=t;all.forEach(z=>z.disabled=false)}
 const inp=(r,k,l,x='')=>'<div><label for="f'+k+'">'+l+'</label><input class="in" id="f'+k+'" value="'+esc(r[k])+'" '+x+'></div>';
 const vals=r=>{const row={ID:r.ID||'',UpdatedAt:r.UpdatedAt||''};$('#fm').querySelectorAll('.in').forEach(i=>row[i.id.slice(1)]=i.value);return row};
 const tail=n=>'<div class="msg" id="m" role="alert"></div><button class="btn" id="sv">Save</button>'+(!n&&D.can.del?'<button type="button" class="btn red" id="dl">Delete</button>':'')+'</form>';
@@ -339,12 +349,13 @@ function form(r,kind){
   open_(n?'New '+KD[kd(r)].n:'Edit','<form id="fm">'+(K?kindSeg(kd(r)):'')+
     f('Transport','Transport nu naam *','maxlength="80" required')+f('Location','Location (booking office)','maxlength="120"')+
     f('Contact1','Contact 1 *','type="tel" required')+'<div class="two">'+f('Contact2','Contact 2','type="tel"')+f('Contact3','Contact 3','type="tel"')+'</div>'+
-    f('MapsLink','Google Maps link','type="url" placeholder="https://"')+covBox(r)+
+    f('MapsLink','Google Maps link','type="url" placeholder="https://"')+(D.v>=18?'<div id="tkb">'+f('TrackLink','Parcel track website link (hoy to)','inputmode="url" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="500" placeholder="https://"')+'</div>':'')+covBox(r)+
     '<div class="two">'+s('Delivery','Door / Godown',['Door','Godown','Both'])+s('Priority','Main / Backup',['Main','Backup'])+f('RatePerKg','Rate per kg (₹)','inputmode="decimal"')+f('MinCharge','Min. charge (₹)','inputmode="decimal"')+'</div>'+
     f('GSTIN','GSTIN / Transporter ID','maxlength="15"')+f('Note','Note','maxlength="300"')+tail(n));
-  if(K)kindInit(v=>{const k=v==='Courier';$('label[for=fTransport]').textContent=(v?KD[v].n+' company':'Transport')+' nu naam *';$('label[for=fContact1]').textContent=k?'Contact 1 (hoy to)':'Contact 1 *';$('#fContact1').required=!k;if(n)$('#sheet h2').textContent='New '+KD[v].n},n);
+  if(K)kindInit(v=>{const k=v==='Courier';$('label[for=fTransport]').textContent=(v?KD[v].n+' company':'Transport')+' nu naam *';$('label[for=fContact1]').textContent=k?'Contact 1 (hoy to)':'Contact 1 *';$('#fContact1').required=!k;if($('#tkb'))$('#tkb').classList.toggle('hide',v==='Travels');if(n)$('#sheet h2').textContent='New '+KD[v].n},n);
   const cov=covInit(r);
-  $('#fm').onsubmit=e=>{e.preventDefault();if(!cov())return;const row=vals(r);delete row.v;delete row.s;if(!dupOk('t',row,r))return;
+  $('#fm').onsubmit=e=>{e.preventDefault();if(!cov())return;const row=vals(r);delete row.v;delete row.s;
+    if(row.TrackLink!==undefined){let l=row.TrackLink.trim();if(l&&!/^[a-z][a-z0-9+.-]*:/i.test(l))l='https://'+l;if(l&&!/^https?:\/\/[^\s"'<>\/]+\.[^\s"'<>]+$/i.test(l)){$('#m').textContent='Track website link barabar nathi. Website kholi ne upar thi link copy karo.';$('#fTrackLink').focus();return}row.TrackLink=l}if(!dupOk('t',row,r))return;
     run($('#sv'),async()=>{const o=await api('save',{row});D.rows=D.rows.filter(z=>z.ID!==o.ID).concat(o);toast('Sheet ma save thayu ✓')})};
   const used=custs().filter(c=>c.Transport1===r.ID||c.Transport2===r.ID).length;
   if($('#dl'))$('#dl').onclick=()=>{if(confirm(r.Transport+' delete karvu che?'+(used?' '+used+' customer ma aa transport che, emnu transport khali thai jashe.':'')))run($('#dl'),async()=>{await api('delete',{id:r.ID,updatedAt:r.UpdatedAt});D.rows=D.rows.filter(z=>z.ID!==r.ID);toast('Delete thayu ✓')})};
@@ -405,7 +416,7 @@ function renderP(){
     '<div class="meta">'+KD[k].i+' <strong>'+esc(pT(p))+'</strong> '+kTag(k)+'</div>'+(c&&p.Branch?'<div class="meta">🏢 Sakha: <strong>'+esc(p.Branch)+'</strong></div>':'')+
     '<div class="two nos"><div><small>Invoice number</small><b>'+esc(p.InvoiceNo)+'</b></div><div><small>'+N+' number</small><b'+(p.LRNo?'>'+esc(p.LRNo):' class="no">Baki'+(n>0?', '+n+' divas thi':''))+'</b></div></div>'+
     (p.Note?'<div class="meta">'+esc(p.Note)+'</div>':'')+
-    '<div class="act">'+(loaded&&p.lr&&(!p.LRNo||!mineP(p))?'<button class="ed" data-lr="'+esc(p.ID)+'">'+N+(p.LRNo?' sudharo':' number lakho')+'</button>':'')+(!p.LRNo&&t&&t.Contact1?tel(t.Contact1,KD[k].n+' ne call'):'')+'</div>'+by(p)+'</div>'}).join('')
+    '<div class="act">'+(loaded&&p.lr&&(!p.LRNo||!mineP(p))?'<button class="ed" data-lr="'+esc(p.ID)+'">'+N+(p.LRNo?' sudharo':' number lakho')+'</button>':'')+(!p.LRNo&&t&&t.Contact1?tel(t.Contact1,KD[k].n+' ne call'):'')+trk(t,p.LRNo)+'</div>'+by(p)+'</div>'}).join('')
     ||'<div class="empty">'+(w.length?'"'+esc($('#q').value.trim())+'" mate koi parcel nathi.':F==='lr'?'Koi LR baki nathi ✓':F==='trk'?'Koi tracking number baki nathi ✓':F==='cour'||F==='trav'?'Haju koi '+KD[kF()].n.toLowerCase()+' parcel nathi.':'Haju koi parcel lakhelu nathi.')+'</div>')+
     (rows.length>LIM?'<button class="btn red" id="more" style="color:var(--text)">Vadhu batavo ('+(rows.length-LIM)+' baki)</button>':'')+
     (more?'<button class="btn red" data-old style="color:var(--text)">Juna '+(D.pn-all.length)+' parcel ma pan juo</button>':'');
@@ -546,15 +557,17 @@ function importC(){
   $('#sv').onclick=()=>run($('#sv'),async()=>{const o=await api('cimport',{rows:build().out});D.cust=o.cust;setView('c');toast(o.added+' nava, '+o.updated+' sudharya'+(o.badMobile?', '+o.badMobile+' mobile khota hata etle khali':'')+(o.noMobile||o.noPlace?', '+((o.noMobile||0)+(o.noPlace||0))+' ma number, city ke state nathi etle na umerya':'')+(o.unclear?', '+o.unclear+' ma city khali che etle na umerya':'')+' ✓')});
 }
 async function assign(ids,t,el){el.disabled=true;
-  try{const o=await api('cimport',{rows:ids.map(ID=>({ID,Transport1:t}))});D.cust=o.cust;ls('ne_transport',D);toast('Sheet ma save thayu ✓')}catch(e){toast(e.message)}
+  try{const o=await api('cimport',{rows:ids.map(ID=>({ID,Transport1:t}))});D.cust=o.cust;sv('ne_transport',D);toast('Sheet ma save thayu ✓')}catch(e){toast(e.message)}
   render()}
 async function one(id,t,el){const c=custs().find(z=>z.ID===id);if(!c||!t)return;el.disabled=true;
-  try{const o=await api('csave',{row:{...c,Transport1:t,Transport2:tById(c.Transport2)&&c.Transport2!==t?c.Transport2:''}});D.cust=custs().map(z=>z.ID===o.ID?o:z);ls('ne_transport',D);toast(c.Customer+': '+tById(t).Transport+' ✓')}catch(e){toast(e.message);if(e.code==='STALE')load()}
+  try{const o=await api('csave',{row:{...c,Transport1:t,Transport2:tById(c.Transport2)&&c.Transport2!==t?c.Transport2:''}});D.cust=custs().map(z=>z.ID===o.ID?o:z);sv('ne_transport',D);toast(c.Customer+': '+tById(t).Transport+' ✓')}catch(e){toast(e.message);if(e.code==='STALE')load()}
   render()}
 $('#list').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if('std' in d||'trv' in d){('std' in d?addStd:setTrv)(b).then(render);return}
   if(d.pe)formP(parcels().find(p=>p.ID===d.pe));else if(d.lr)formLR(parcels().find(p=>p.ID===d.lr));else if('old' in d)older(b);else if(d.m)menuM(tById(d.m));else if(d.e)form(D.rows.find(r=>r.ID===d.e));else if(d.ce)formC(custs().find(c=>c.ID===d.ce));else if(d.c)setView('c',d.c);else if('i' in d)importC();else if(b.id==='more'){LIM+=200;render()}};
 $('#list').onchange=e=>{const t=e.target;if(t.dataset.one)one(t.dataset.one,t.value,t);
   else if(t.id==='bk'&&t.value){const r=shownC();if(confirm(r.length+' customer ne '+tById(t.value).Transport+' aapvu che?'))assign(r.map(c=>c.ID),t.value,t);else t.value=''}};
+// Track dabave tyare number copy, jethi company ni website ma paste thay
+$('#list').addEventListener('click',e=>{const a=e.target.closest('a[data-tk]'),n=a&&a.dataset.tk;if(n&&navigator.clipboard)navigator.clipboard.writeText(n).then(()=>toast('Number copy thayo: '+n),()=>{})});
 $('#chips').onclick=e=>{const b=e.target.closest('button');if(!b)return;if('i' in b.dataset)return importC();if('tr' in b.dataset)return trash();if('x' in b.dataset)CT='';else F=b.dataset.f;LIM=60;render()};
 $('#tabs').onclick=e=>{const b=e.target.closest('[data-v]');if(b)setView(b.dataset.v)};
 $('#q').oninput=()=>{LIM=60;render()};$('#bAdd').onclick=()=>V==='p'?formP(null,F==='trk'?'Courier':kF()):V==='c'?formC(null):form(null,kF());$('#bRef').onclick=()=>load(true);$('#bHome').onclick=()=>setView('t');$('#bMenu').onclick=menu;$('#back').onclick=tryClose;
@@ -582,13 +595,13 @@ function switchU(){
   $('#wU').oninput=()=>pick(null);
   $('#sw').onsubmit=async e=>{e.preventDefault();const b=$('#sv');b.disabled=true;BUSY=true;$('#m').textContent='';
     try{const o=await api('login',{username:$('#wU').value,pin:$('#wP').value});BUSY=false;   // navu login thay tya sudhi junu chalu rahe
-      TOKEN=o.token;ls('ne_transport_token',TOKEN);remember(me(),o.name);D={rows:[],can:{}};loaded=false;try{localStorage.removeItem('ne_transport')}catch(x){}
+      TOKEN=o.token;sv('ne_transport_token',TOKEN);remember(me(),o.name);D={rows:[],can:{}};loaded=false;try{sessionStorage.removeItem('ne_transport')}catch(x){}
       close_();F='all';CT='';LIM=60;$('#q').value='';$('#cnt').textContent='';$('#chips').innerHTML='';$('#bAdd').classList.add('hide');$('#list').innerHTML='<div class="empty">Load thay che…</div>';scrollTo(0,0);toast(o.name+' login ✓');load()}
     catch(x){BUSY=false;if($('#wP')){$('#wP').value='';$('#m').textContent=x.message;b.disabled=false}}};
 }
 function start(){remember(me());$('#login').classList.add('hide');$('#app').classList.remove('hide');if(D.rows.length)render();load();porterBack()}
 $('#login').onsubmit=async e=>{e.preventDefault();const b=$('#lB'),m=$('#lm');m.textContent='';b.disabled=true;
-  try{const o=await api('login',{username:$('#lM').value,pin:$('#lP').value});TOKEN=o.token;ls('ne_transport_token',TOKEN);remember(me(),o.name);$('#list').innerHTML='<div class="empty">Load thay che…</div>';start()}
+  try{const o=await api('login',{username:$('#lM').value,pin:$('#lP').value});TOKEN=o.token;sv('ne_transport_token',TOKEN);remember(me(),o.name);$('#list').innerHTML='<div class="empty">Load thay che…</div>';start()}
   catch(x){m.textContent=x.message}
   $('#lP').value='';b.disabled=false};
 document.querySelectorAll('.th').forEach(b=>b.onclick=()=>setTheme(document.documentElement.dataset.theme==='light'?'dark':'light',true));setTheme(document.documentElement.dataset.theme);
