@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- NE Transport website V25 -->
+<!-- NE Transport website V26 -->
 <html lang="gu-Latn">
 <head>
 <meta charset="utf-8">
@@ -98,9 +98,8 @@ header div:not(.logo){flex:0 1 auto}#on{flex:1 1 0;min-width:34px;display:flex;j
 </head>
 <body>
 <div id="cut">Website ni file adhuri upload thai lage che. index.html farithi upload karo.</div>
-<form id="login" class="hide"><button type="button" class="ib th"></button><div class="logo" role="img" aria-label="Navi Energy"></div><h1>Transport</h1><p>Tamaru username ane PIN nakho.</p>
-<label for="lM">Username</label><input class="in" id="lM" type="text" maxlength="40" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required>
-<label for="lP">PIN</label><input class="in" id="lP" type="password" inputmode="numeric" maxlength="6" autocomplete="current-password" required>
+<form id="login" class="hide"><button type="button" class="ib th"></button><div class="logo" role="img" aria-label="Navi Energy"></div><h1>Transport</h1><p>Tamaro PIN nakho.</p>
+<label for="lP">PIN</label><input class="in" id="lP" type="password" inputmode="numeric" maxlength="6" autocomplete="off" required>
 <button class="btn" id="lB">Login</button><div class="msg" id="lm" role="alert"></div></form><div id="lbg"></div>
 <div id="app" class="hide"><div id="abg"></div>
 <header><button class="lg" id="bHome" aria-label="Navi Energy: badha transport" title="Badha transport"><div class="logo"></div></button><div><b>Transport</b><span class="sl"><small id="cnt">&nbsp;</small><small class="v2 hide"></small></span></div><span id="on"><button type="button" class="hide"></button></span><i class="ver hide"></i><button class="ib hide" id="onP" aria-haspopup="dialog"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.6"/><path d="M2.5 20v-1.2A4.8 4.8 0 0 1 7.3 14h3.4a4.8 4.8 0 0 1 4.8 4.8V20M15.6 4.7a3.6 3.6 0 0 1 0 6.6M18.2 14.3a4.8 4.8 0 0 1 3.3 4.5V20"/></svg><i></i></button><button class="ib" id="bRef" aria-label="Refresh" title="Refresh"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;margin:auto"><path d="M20 12a8 8 0 1 1-2.34-5.66L20 8.7M20 3.7v5h-5"/></svg></button><button class="ib" id="bMenu" aria-label="Menu" title="Menu" aria-haspopup="dialog"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="display:block;margin:auto"><path d="M3 5h14M3 10h14M3 15h14"/></svg></button></header>
@@ -118,7 +117,7 @@ header div:not(.logo){flex:0 1 auto}#on{flex:1 1 0;min-width:34px;display:flex;j
 <script>
 'use strict';
 // Dar navi file ma aa version ek vadharvo (upar pehli line ma pan)
-const VER='V25';document.querySelector('.ver').textContent=VER;document.querySelector('.v2').textContent=' · '+VER;
+const VER='V26';document.querySelector('.ver').textContent=VER;document.querySelector('.v2').textContent=' · '+VER;
 // Settings
 const API='https://script.google.com/macros/s/AKfycbz2zirZECA63WUIToZBUhJJFeZAk5LAJOHr8AKlG5zcvhL0b8RgGE0rg3L22Et4naDtZg/exec';   // Transport data
 const $=s=>document.querySelector(s);
@@ -640,7 +639,10 @@ const look=()=>ls('ne_transport_look')==='solid'?'solid':'pattern';
 function setLook(v,save){$('#pat').media=v==='solid'?'not all':'all';if(save)ls('ne_transport_look',v)}
 const me=()=>{try{return decodeURIComponent(String(TOKEN||'').split('|')[0])}catch(e){return ''}};
 const people=()=>{const a=ls('ne_transport_users');return Array.isArray(a)?a:[]};
-function remember(u,n){if(u)ls('ne_transport_users',[{u,n:n||(people().find(x=>x.u===u)||{}).n||u},...people().filter(x=>x.u!==u)].slice(0,8))}   // fakt username ane naam, PIN nahi
+function remember(u,n){if(u)ls('ne_transport_users',[{u,n:n||(people().find(x=>x.u===u)||{}).n||u},...people().filter(x=>x.u!==u)].slice(0,1))}   // fakt hal na user nu naam, PIN nahi
+// Fakt PIN thi login. dev = script e aapeli device ni chitthi (PIN nathi), jethi bija device na khota PIN thi aa device lock na thay
+async function pinIn(pin){let o;try{o=await api('login',{pin,dev:ls('ne_transport_dev')||''})}catch(x){if(/^Username/.test(x.message))throw new Error('Google Script juni che. Pehla V26 script deploy karo.');throw x}
+  if(o.dev)ls('ne_transport_dev',o.dev);return o}
 function menu(){
   const seg=(k,l,o,on)=>'<div class="mr"><span>'+l+'</span><div class="seg" role="group" aria-label="'+l+'">'+o.map(([v,t])=>'<button type="button" data-'+k+'="'+v+'" aria-pressed="'+(v===on)+'">'+t+'</button>').join('')+'</div></div>',u=people().find(x=>x.u===me());
   open_('Menu','<div class="meta">Login: <strong>'+esc((u&&u.n)||me())+'</strong></div>'+seg('th','Theme',[['dark','Dark'],['light','Light']],document.documentElement.dataset.theme)+seg('lk','Background',[['solid','Solid'],['pattern','Pattern']],look())+
@@ -650,22 +652,17 @@ function menu(){
   $('#mSw').onclick=switchU;$('#mOut').onclick=()=>{if(confirm('Logout karvu che?'))logout()};
 }
 function switchU(){
-  const l=people().filter(x=>x.u!==me());
-  open_('Switch user','<form id="sw">'+(l.length?'<div class="meta">Naam pasand karo, pachhi eno PIN nakho.</div><div class="us">'+l.map(x=>'<button type="button" class="chip" data-u="'+esc(x.u)+'">'+esc(x.n)+'</button>').join('')+'</div>':'<div class="meta">Aa device ma haju biju koi login nathi thayu. Username ane PIN nakho.</div>')+
-    '<label for="wU">Username</label><input class="in" id="wU" maxlength="40" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" required><label for="wP">PIN</label><input class="in" id="wP" type="password" inputmode="numeric" maxlength="6" autocomplete="off" required><div class="msg" id="m" role="alert"></div><button class="btn" id="sv">Login</button></form>');
-  $('#sheet').classList.add('sm');
-  const pick=b=>{$('#sheet').querySelectorAll('.us .chip').forEach(z=>z.classList.toggle('on',z===b))};
-  $('#sheet').querySelectorAll('.us .chip').forEach(b=>b.onclick=()=>{pick(b);$('#wU').value=b.dataset.u;$('#wP').value='';$('#wP').focus()});
-  $('#wU').oninput=()=>pick(null);
+  open_('Switch user','<form id="sw"><div class="meta">Bija user no PIN nakho.</div><label for="wP">PIN</label><input class="in" id="wP" type="password" inputmode="numeric" maxlength="6" autocomplete="off" required><div class="msg" id="m" role="alert"></div><button class="btn" id="sv">Login</button></form>');
+  $('#sheet').classList.add('sm');$('#wP').focus();
   $('#sw').onsubmit=async e=>{e.preventDefault();const b=$('#sv');b.disabled=true;BUSY=true;$('#m').textContent='';
-    try{const o=await api('login',{username:$('#wU').value,pin:$('#wP').value});BUSY=false;   // navu login thay tya sudhi junu chalu rahe
+    try{const o=await pinIn($('#wP').value);BUSY=false;   // navu login thay tya sudhi junu chalu rahe
       bye();onShow([]);TOKEN=o.token;sv('ne_transport_token',TOKEN);remember(me(),o.name);D={rows:[],can:{}};loaded=false;try{sessionStorage.removeItem('ne_transport')}catch(x){}
       close_();F='all';CT='';LIM=60;$('#q').value='';$('#cnt').textContent='';$('#chips').innerHTML='';$('#bAdd').classList.add('hide');$('#list').innerHTML='<div class="empty">Load thay che…</div>';scrollTo(0,0);toast(o.name+' login ✓');load()}
     catch(x){BUSY=false;if($('#wP')){$('#wP').value='';$('#m').textContent=x.message;b.disabled=false}}};
 }
 function start(){remember(me());$('#login').classList.add('hide');$('#app').classList.remove('hide');if(D.rows.length)render();load();porterBack()}
 $('#login').onsubmit=async e=>{e.preventDefault();const b=$('#lB'),m=$('#lm');m.textContent='';b.disabled=true;
-  try{const o=await api('login',{username:$('#lM').value,pin:$('#lP').value});TOKEN=o.token;sv('ne_transport_token',TOKEN);remember(me(),o.name);$('#list').innerHTML='<div class="empty">Load thay che…</div>';start()}
+  try{const o=await pinIn($('#lP').value);TOKEN=o.token;sv('ne_transport_token',TOKEN);remember(me(),o.name);$('#list').innerHTML='<div class="empty">Load thay che…</div>';start();toast(o.name+' login ✓')}
   catch(x){m.textContent=x.message}
   $('#lP').value='';b.disabled=false};
 document.querySelectorAll('.th').forEach(b=>b.onclick=()=>setTheme(document.documentElement.dataset.theme==='light'?'dark':'light',true));setTheme(document.documentElement.dataset.theme);
